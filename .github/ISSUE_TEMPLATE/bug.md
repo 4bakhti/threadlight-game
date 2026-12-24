@@ -1,4 +1,5 @@
 ---
+
 name: Bug
 about: Something does not work as it should
 title: ""

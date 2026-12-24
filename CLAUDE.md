@@ -1,6 +1,72 @@
 # Threadlight: rules for agents and people
 
-This file is the single source of truth for working in this repository.
+This file is the single source of truth for working in this repository. If something here is wrong or out of date, fix it in the same pull request.
+
+Threadlight is a cooperative browser game for 2 to 4 players. Each player is a light, and a thread stretches between lights that are close enough. Only the thread can catch falling stars, so nobody can score alone.
+
+## Repository layout
+
+| Path | What it holds |
+|---|---|
+| `shared/` | The game rules and tuning values. Pure TypeScript: no Colyseus, no DOM, no Node modules, no clock and no `Math.random()` |
+| `shared/config.ts` | Every tuning value, such as sizes, speeds and times |
+| `server/` | The Colyseus server. It owns the game state and runs the rules from `shared/` |
+| `client/` | The Vite browser client. It draws the state it receives and sends only input |
+| `.github/workflows/` | `ci.yml` runs the checks, `security.yml` runs the audits and scans |
+
+Tests sit next to the file they test: `shared/config.ts` has `shared/config.test.ts`.
+
+## Commands
+
+Use the Node version in `.nvmrc`. Run `npm install` once.
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Starts the server on port 2567 and the client on http://localhost:5173 |
+| `npm test` | Runs all tests once |
+| `npm run check` | Lint, format, type check and tests. This is what CI runs |
+| `npm run format` | Fixes formatting and safe lint problems |
+| `npm run build` | Type checks and builds the client into `dist/` |
+| `npm start` | Starts the server, which also serves `dist/` if it was built |
+
+## Workflow
+
+1. Start from a GitHub issue with a label, a goal and a "Done when" checklist. If there is none, create it first.
+2. Create one branch per issue, named `<type>/<issue>-<short-description>`, for example `feat/17-threads`.
+3. Move the issue to In progress on the [project board](https://github.com/users/4bakhti/projects/1).
+4. Commit with [Conventional Commits](https://www.conventionalcommits.org/) and put `Refs #17` on its own line in the body. Agents keep their `Co-Authored-By:` line.
+5. Open one pull request per issue with `Closes #17` and the template filled in. If it builds on work that is not merged yet, use that branch as the base.
+6. When the checks are green, move the issue to QA and say what the human should check. Then stop.
+
+### The human gate
+
+| Status | Who moves an issue here |
+|---|---|
+| Backlog, Ready to development | The human, or an agent the human asked to plan |
+| In progress | The agent or the human, when work starts |
+| QA | The agent, when the work is ready to check |
+| Accepted | Only a human, after checking the work |
+| Done | After the pull request is merged |
+
+Agents move an issue at most to QA. An agent never sets Accepted or Done, not even when asked to hurry. A pull request is merged only when its issue is Accepted and the checks are green. Merge with a merge commit, starting with the oldest pull request.
+
+## Definition of done
+
+- Every point in the issue's "Done when" list is true, and you checked it yourself
+- `npm run check` passes locally and in CI
+- A changed game rule has a test that fails without the change
+- Anything a player can see was looked at in a real browser
+- This file and `README.md` still match the code
+- The pull request says what was not tested
+
+## Testing
+
+- Rules are tested in `shared/` as plain functions: build a state, run one step, check the result. No server and no browser.
+- Never wait for real time in a rule test. Advance the state in fixed steps.
+- Randomness comes from the seed in the state, so a failing round can be replayed.
+- Room behaviour is tested in `server/` with real clients connected to a real server on a free port.
+- When you fix a bug, first write the test that shows it.
+- Do not delete, skip or loosen a test to get a green check. If a test is wrong, say why in the pull request.
 
 ## When the security check fails
 

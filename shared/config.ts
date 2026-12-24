@@ -7,7 +7,6 @@ export const TICK_SECONDS = 1 / TICK_RATE;
 export const ARENA = { width: 1280, height: 720, ground: 660 };
 export const MIN_PLAYERS = 2;
 export const MAX_PLAYERS = 4;
-export const ROUND_SECONDS = 120;
 
 /** Stars the crew needs, by number of players. */
 export const GOAL: Record<number, number> = { 2: 25, 3: 35, 4: 45 };
@@ -22,8 +21,6 @@ export const LIGHT = {
 export const THREAD = {
   /** Lights that come this close connect. */
   connect: 420,
-  /** A connected thread snaps beyond this length. */
-  snap: 560,
 };
 
 export const STAR = {
@@ -37,8 +34,6 @@ export const STAR = {
 export const SHADOW = {
   radius: 40,
   speed: 135,
-  firstAfter: 20,
-  every: 20,
   life: 13,
   /** Brightness a light loses per second of contact. */
   dims: 0.5,

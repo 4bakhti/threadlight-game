@@ -1,4 +1,5 @@
 import { ARENA, STAR } from "./config.ts";
+import { tuningOf } from "./difficulty.ts";
 import { between } from "./random.ts";
 import type { GameState, Star } from "./state.ts";
 
@@ -14,7 +15,7 @@ function dropStar(state: GameState, kind: Star["kind"]): void {
     px: x,
     py: y,
     vx: between(state, -STAR.drift, STAR.drift),
-    vy: between(state, minSpeed, maxSpeed),
+    vy: between(state, minSpeed, maxSpeed) * tuningOf(state).starSpeed,
   });
 }
 

@@ -1,4 +1,3 @@
-import { ROUND_SECONDS } from "../shared/config.ts";
 import type { GameState, Vec } from "../shared/state.ts";
 
 /** How far behind the newest snapshot the game is drawn, in seconds. It hides uneven arrival. */
@@ -25,7 +24,7 @@ export class Smoother {
   private offset = 0;
 
   push(state: GameState, now: number): void {
-    const time = ROUND_SECONDS - state.timeLeft;
+    const time = -state.timeLeft;
     const last = this.snapshots.at(-1);
     if (!last || time < last.time) {
       this.snapshots = [];

@@ -1,4 +1,4 @@
-import { ARENA, LIGHT, ROUND_SECONDS, SHADOW, STAR } from "../shared/config.ts";
+import { ARENA, LIGHT, SHADOW, STAR } from "../shared/config.ts";
 import type { GameState, Player, Shadow, Star, Vec } from "../shared/state.ts";
 import { constellation } from "./constellation.ts";
 import { Effects } from "./effects.ts";
@@ -52,7 +52,7 @@ export class Renderer {
     if (!state || state.phase === "lobby") return;
     const { context } = this;
     this.fit();
-    const dawn = 1 - state.timeLeft / ROUND_SECONDS;
+    const dawn = 1 - state.timeLeft / state.seconds;
     context.textAlign = "center";
     context.textBaseline = "middle";
 

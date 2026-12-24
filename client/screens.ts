@@ -1,4 +1,4 @@
-import { MIN_PLAYERS, ROUND_SECONDS } from "../shared/config.ts";
+import { MIN_PLAYERS } from "../shared/config.ts";
 import type { GameState } from "../shared/state.ts";
 import { element } from "./dom.ts";
 import { clock, endMessage, lobbyHint } from "./texts.ts";
@@ -32,7 +32,7 @@ export function showScreens(state: GameState, me: string): void {
   const timer = element("timer");
   timer.textContent = clock(state.timeLeft);
   timer.classList.toggle("urgent", state.timeLeft <= 10);
-  element<HTMLProgressElement>("dawn").value = 1 - state.timeLeft / ROUND_SECONDS;
+  element<HTMLProgressElement>("dawn").value = 1 - state.timeLeft / state.seconds;
   if (ended) {
     const { title, text } = endMessage(state);
     element("end-title").textContent = title;

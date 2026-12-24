@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import { GLOW, SHADOW, TICK_SECONDS } from "./config.ts";
+import { DIFFICULTY } from "./difficulty.ts";
 import { updateShadows } from "./shadows.ts";
 import { findPlayer, type GameState, type Vec } from "./state.ts";
 import { roundWith } from "./testing.ts";
@@ -77,7 +78,7 @@ test("a light stays out when nobody comes close", () => {
 
 test("the first shadow comes late, and every shadow leaves in the end", () => {
   const state = roundWith([left]);
-  pass(state, SHADOW.firstAfter - 0.5);
+  pass(state, DIFFICULTY.medium.firstShadow - 0.5);
   expect(state.shadows).toEqual([]);
   pass(state, 1);
   expect(state.shadows).toHaveLength(1);

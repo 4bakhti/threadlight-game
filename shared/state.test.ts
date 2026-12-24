@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
-import { GOAL, MAX_PLAYERS, ROUND_SECONDS } from "./config.ts";
+import { GOAL, MAX_PLAYERS } from "./config.ts";
+import { DIFFICULTY } from "./difficulty.ts";
 import { addPlayer, createState, removePlayer, returnToLobby, startRound } from "./state.ts";
 
 function crewOf(count: number) {
@@ -38,7 +39,7 @@ test("starting again clears the last round but keeps the crew", () => {
   Object.assign(state, { phase: "lost", lostBecause: "dawn", collected: 7, timeLeft: 0 });
   startRound(state, 2);
   expect(state).toMatchObject({ phase: "playing", lostBecause: null, collected: 0 });
-  expect(state.timeLeft).toBe(ROUND_SECONDS);
+  expect(state.timeLeft).toBe(DIFFICULTY.medium.seconds);
   expect(state.players.map((player) => player.id)).toEqual(["p0", "p1"]);
 });
 

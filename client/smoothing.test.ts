@@ -1,5 +1,4 @@
 import { expect, test } from "vitest";
-import { ROUND_SECONDS } from "../shared/config.ts";
 import { addPlayer, createState, type GameState } from "../shared/state.ts";
 import { Smoother } from "./smoothing.ts";
 
@@ -8,7 +7,7 @@ function snapshot(time: number, x: number): GameState {
   const state = createState();
   addPlayer(state, "p0", "Ada");
   Object.assign(state.players[0] ?? {}, { x });
-  return { ...state, timeLeft: ROUND_SECONDS - time };
+  return { ...state, timeLeft: 100 - time };
 }
 
 const lightAt = (smoother: Smoother, now: number) => smoother.at(now)?.players[0]?.x;

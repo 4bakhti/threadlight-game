@@ -1,9 +1,8 @@
 import { describe, expect, test } from "vitest";
-import { ROUND_SECONDS, TICK_SECONDS } from "./config.ts";
+import { TICK_SECONDS } from "./config.ts";
 import { decideOutcome } from "./outcome.ts";
-import type { GameState } from "./state.ts";
 import { step } from "./step.ts";
-import { roundWith, run } from "./testing.ts";
+import { playRound, playTogether, roundWith, run } from "./testing.ts";
 
 const places = [
   { x: 500, y: 400 },
@@ -60,43 +59,15 @@ describe("the end of a round", () => {
   });
 });
 
-/**
- * Steers a pair like careful players: rescue a light that is out, back away from a shadow, and
- * otherwise hold the thread under the lowest star.
- */
-function playTogether(state: GameState) {
-  const [star] = state.stars.filter((one) => one.y < 560).sort((a, b) => b.y - a.y);
-  for (const [index, player] of state.players.entries()) {
-    const out = state.players.find((other) => !other.lit);
-    const threat = state.shadows.find(
-      (shadow) => Math.hypot(shadow.x - player.x, shadow.y - player.y) < 130,
-    );
-    let aim = star ? { x: star.x + (index ? 130 : -130), y: Math.min(star.y + 60, 600) } : player;
-    if (out) aim = out;
-    if (threat) aim = { x: 2 * player.x - threat.x, y: 2 * player.y - threat.y };
-    const dx = aim.x - player.x;
-    const dy = aim.y - player.y;
-    const scale = Math.max(Math.hypot(dx, dy), 40);
-    player.input = { x: dx / scale, y: dy / scale };
-  }
-}
-
-function playRound(seed: number, steer: (state: GameState) => void) {
-  const state = roundWith(places, seed);
-  for (let time = 0; time <= ROUND_SECONDS + 1 && state.phase === "playing"; time += TICK_SECONDS) {
-    steer(state);
-    step(state, TICK_SECONDS);
-  }
-  return state;
-}
-
 const seeds = Array.from({ length: 12 }, (_, index) => index + 1);
 
 test("two players who work together can win", () => {
-  const won = seeds.filter((seed) => playRound(seed, playTogether).phase === "won");
+  const won = seeds.filter(
+    (seed) => playRound(roundWith(places, seed), playTogether).phase === "won",
+  );
   expect(won.length).toBeGreaterThan(seeds.length / 2);
 });
 
 test("two players who do nothing lose", () => {
-  for (const seed of seeds) expect(playRound(seed, () => {}).phase).toBe("lost");
+  for (const seed of seeds) expect(playRound(roundWith(places, seed), () => {}).phase).toBe("lost");
 });

@@ -6,13 +6,13 @@ Threadlight is a cooperative browser game for 2 to 4 players. Each player is a l
 
 ## Repository layout
 
-| Path | What it holds |
-|---|---|
-| `shared/` | The game rules and tuning values. Pure TypeScript: no Colyseus, no DOM, no Node modules, no clock and no `Math.random()` |
-| `shared/config.ts` | Every tuning value, such as sizes, speeds and times |
-| `server/` | The Colyseus server. It owns the game state and runs the rules from `shared/` |
-| `client/` | The Vite browser client. It draws the state it receives and sends only input |
-| `.github/workflows/` | `ci.yml` runs the checks, `security.yml` runs the audits and scans |
+| Path                 | What it holds                                                                                                            |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `shared/`            | The game rules and tuning values. Pure TypeScript: no Colyseus, no DOM, no Node modules, no clock and no `Math.random()` |
+| `shared/config.ts`   | Every tuning value, such as sizes, speeds and times                                                                      |
+| `server/`            | The Colyseus server. It owns the game state and runs the rules from `shared/`                                            |
+| `client/`            | The Vite browser client. It draws the state it receives and sends only input                                             |
+| `.github/workflows/` | `ci.yml` runs the checks, `security.yml` runs the audits and scans                                                       |
 
 Tests sit next to the file they test: `shared/config.ts` has `shared/config.test.ts`.
 
@@ -20,14 +20,14 @@ Tests sit next to the file they test: `shared/config.ts` has `shared/config.test
 
 Use the Node version in `.nvmrc`. Run `npm install` once.
 
-| Command | What it does |
-|---|---|
-| `npm run dev` | Starts the server on port 2567 and the client on http://localhost:5173 |
-| `npm test` | Runs all tests once |
-| `npm run check` | Lint, format, type check and tests. This is what CI runs |
-| `npm run format` | Fixes formatting and safe lint problems |
-| `npm run build` | Type checks and builds the client into `dist/` |
-| `npm start` | Starts the server, which also serves `dist/` if it was built |
+| Command          | What it does                                                           |
+| ---------------- | ---------------------------------------------------------------------- |
+| `npm run dev`    | Starts the server on port 2567 and the client on http://localhost:5173 |
+| `npm test`       | Runs all tests once                                                    |
+| `npm run check`  | Lint, format, type check and tests. This is what CI runs               |
+| `npm run format` | Fixes formatting and safe lint problems                                |
+| `npm run build`  | Type checks and builds the client into `dist/`                         |
+| `npm start`      | Starts the server, which also serves `dist/` if it was built           |
 
 ## Workflow
 
@@ -40,13 +40,13 @@ Use the Node version in `.nvmrc`. Run `npm install` once.
 
 ### The human gate
 
-| Status | Who moves an issue here |
-|---|---|
+| Status                        | Who moves an issue here                        |
+| ----------------------------- | ---------------------------------------------- |
 | Backlog, Ready to development | The human, or an agent the human asked to plan |
-| In progress | The agent or the human, when work starts |
-| QA | The agent, when the work is ready to check |
-| Accepted | Only a human, after checking the work |
-| Done | After the pull request is merged |
+| In progress                   | The agent or the human, when work starts       |
+| QA                            | The agent, when the work is ready to check     |
+| Accepted                      | Only a human, after checking the work          |
+| Done                          | After the pull request is merged               |
 
 Agents move an issue at most to QA. An agent never sets Accepted or Done, not even when asked to hurry. A pull request is merged only when its issue is Accepted and the checks are green. Merge with a merge commit, starting with the oldest pull request.
 

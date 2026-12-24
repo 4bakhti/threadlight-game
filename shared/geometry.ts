@@ -26,3 +26,9 @@ export function distanceBetweenSegments(a: Vec, b: Vec, c: Vec, d: Vec): number 
     distanceToSegment(d, a, b),
   );
 }
+
+/** True when the point is inside the triangle, whichever way round its corners are given. */
+export function insideTriangle(point: Vec, a: Vec, b: Vec, c: Vec): boolean {
+  const sides = [side(a, b, point), side(b, c, point), side(c, a, point)];
+  return sides.every((value) => value > 0) || sides.every((value) => value < 0);
+}

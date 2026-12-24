@@ -1,6 +1,6 @@
 import { LIGHT, STAR } from "./config.ts";
-import { distanceBetweenSegments } from "./geometry.ts";
-import type { GameState, Star, Vec } from "./state.ts";
+import { distanceBetweenSegments, insideTriangle } from "./geometry.ts";
+import type { GameState, Player, Star, Vec } from "./state.ts";
 import { endsOf } from "./threads.ts";
 
 /** The part of a thread that is visible between two lights, or null when the lights touch. */
@@ -24,12 +24,36 @@ function touchesThread(state: GameState, star: Star): boolean {
   });
 }
 
-/** Collects small stars that touch a connected thread. Touching a light alone does nothing. */
+/** Every group of three lights whose three threads are all connected. */
+export function closedTriangles(state: GameState): [Player, Player, Player][] {
+  const linked = (one: Player, other: Player) =>
+    state.threads.some(
+      ({ a, b, connected }) =>
+        connected && ((a === one.id && b === other.id) || (a === other.id && b === one.id)),
+    );
+  const triangles: [Player, Player, Player][] = [];
+  for (const [i, a] of state.players.entries())
+    for (const [j, b] of state.players.entries())
+      for (const [k, c] of state.players.entries())
+        if (i < j && j < k && linked(a, b) && linked(b, c) && linked(a, c))
+          triangles.push([a, b, c]);
+  return triangles;
+}
+
+/**
+ * Collects small stars that touch a connected thread, and big stars that are inside a closed
+ * triangle. Touching a light alone does nothing.
+ */
 export function catchStars(state: GameState): void {
+  const triangles = closedTriangles(state);
   state.stars = state.stars.filter((star) => {
-    if (star.kind !== "small" || !touchesThread(state, star)) return true;
-    state.collected += STAR.small.worth;
-    state.events.push({ kind: "catch", x: star.x, y: star.y });
+    const caught =
+      star.kind === "small"
+        ? touchesThread(state, star)
+        : triangles.some((corners) => insideTriangle(star, ...corners));
+    if (!caught) return true;
+    state.collected += STAR[star.kind].worth;
+    state.events.push({ kind: star.kind === "small" ? "catch" : "trap", x: star.x, y: star.y });
     return false;
   });
 }

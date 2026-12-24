@@ -41,3 +41,21 @@ test("a star that reaches the ground is gone and counts as missed", () => {
   expect(state.missed).toBe(1);
   expect(state.events).toEqual([{ kind: "miss", x: 400, y: ARENA.ground }]);
 });
+
+test.each([
+  [2, false],
+  [3, true],
+  [4, true],
+])("with %i players, big stars appear: %s", (players, expected) => {
+  const crew = Array.from({ length: players }, () => ({ x: 640, y: 480 }));
+  const { stars } = fallFor(40, 5, roundWith(crew, 5));
+  expect(stars.some((star) => star.kind === "big")).toBe(expected);
+});
+
+test("a star turns back at the side of the arena", () => {
+  const state = roundWith([]);
+  state.smallStarIn = 100;
+  state.stars = [{ id: 1, kind: "small", x: 15, y: 100, px: 15, py: 100, vx: -40, vy: 0 }];
+  for (let tick = 0; tick < 30; tick++) updateStars(state, TICK_SECONDS);
+  expect(state.stars[0]?.x).toBeGreaterThan(30);
+});

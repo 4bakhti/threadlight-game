@@ -19,7 +19,8 @@ export interface Connection {
 function explain(error: unknown): Error {
   const message = error instanceof Error ? error.message : "";
   if (/not found/i.test(message)) return new Error("There is no room with that code.");
-  if (/locked|full/i.test(message)) return new Error("That room is full.");
+  if (/locked|full/i.test(message))
+    return new Error("That room is full, or its round has already started.");
   return new Error("The server cannot be reached. Try again in a moment.");
 }
 

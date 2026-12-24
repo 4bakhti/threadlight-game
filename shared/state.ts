@@ -59,6 +59,8 @@ export interface GameEvent extends Vec {
 export interface GameState {
   phase: Phase;
   lostBecause: "dawn" | "dark" | null;
+  /** The player who may start a round. */
+  host: string | null;
   timeLeft: number;
   collected: number;
   goal: number;
@@ -80,6 +82,7 @@ export function createState(): GameState {
   return {
     phase: "lobby",
     lostBecause: null,
+    host: null,
     timeLeft: ROUND_SECONDS,
     collected: 0,
     goal: 0,
@@ -101,12 +104,8 @@ function startingPlace(seat: number): Vec {
   return { x: ARENA.width / 2 + (seat - (MAX_PLAYERS - 1) / 2) * 160, y: 480 };
 }
 
-/** Adds a player in the first free seat. Returns null when the crew is full. */
-export function addPlayer(state: GameState, id: string, name: string): Player | null {
-  const taken = new Set(state.players.map((player) => player.seat));
-  const seat = [...Array(MAX_PLAYERS).keys()].find((candidate) => !taken.has(candidate));
-  if (seat === undefined) return null;
-  const player: Player = {
+function newPlayer(id: string, name: string, seat: number): Player {
+  return {
     id,
     name,
     seat,
@@ -118,27 +117,43 @@ export function addPlayer(state: GameState, id: string, name: string): Player | 
     lit: true,
     revive: 0,
   };
+}
+
+/** Adds a player in the first free seat. Returns null when the crew is full. */
+export function addPlayer(state: GameState, id: string, name: string): Player | null {
+  const taken = new Set(state.players.map((player) => player.seat));
+  const seat = [...Array(MAX_PLAYERS).keys()].find((candidate) => !taken.has(candidate));
+  if (seat === undefined) return null;
+  const player = newPlayer(id, name, seat);
   state.players.push(player);
   state.players.sort((one, other) => one.seat - other.seat);
+  state.host ??= id;
   return player;
 }
 
 export function removePlayer(state: GameState, id: string): void {
   state.players = state.players.filter((player) => player.id !== id);
   state.threads = state.threads.filter((thread) => thread.a !== id && thread.b !== id);
+  if (state.host === id) state.host = state.players[0]?.id ?? null;
 }
 
-/** Resets everything except who is in the crew, and starts playing. */
+/** Clears the last round but keeps the crew, their seats and the host. */
+export function returnToLobby(state: GameState): void {
+  const { players: crew, host } = state;
+  Object.assign(state, createState(), { host });
+  for (const { id, name, seat } of crew) state.players.push(newPlayer(id, name, seat));
+}
+
+/** Starts a new round with the same crew. */
 export function startRound(state: GameState, seed: number): void {
-  const crew = state.players;
-  Object.assign(state, createState(), {
+  returnToLobby(state);
+  Object.assign(state, {
     phase: "playing",
-    goal: GOAL[crew.length] ?? GOAL[MAX_PLAYERS],
+    goal: GOAL[state.players.length] ?? GOAL[MAX_PLAYERS],
     random: seed >>> 0,
     bigStarIn: STAR.big.every,
     shadowIn: SHADOW.firstAfter,
   });
-  for (const { id, name } of crew) addPlayer(state, id, name);
   state.threads = state.players.flatMap((one, index) =>
     state.players
       .slice(index + 1)

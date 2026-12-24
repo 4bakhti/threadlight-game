@@ -1,6 +1,8 @@
+import { MESSAGE } from "../shared/messages.ts";
 import type { GameState } from "../shared/state.ts";
 import { type Connection, cleanCode, connect, invitedTo, inviteLink } from "./connection.ts";
 import { element } from "./dom.ts";
+import { showScreens } from "./screens.ts";
 
 const nameInput = element<HTMLInputElement>("name");
 const codeInput = element<HTMLInputElement>("code");
@@ -12,25 +14,32 @@ const homeButtons = [
 
 let connection: Connection | null = null;
 
-function showState(state: GameState) {
-  element("crew").replaceChildren(
-    ...state.players.map((player) => {
-      const item = document.createElement("li");
-      item.textContent = player.name;
-      return item;
-    }),
-  );
+let latest: GameState | null = null;
+
+function receive(state: GameState) {
+  latest = state;
+  if (connection) showScreens(state, connection.me);
+}
+
+/** Back to the first screen, for example after the connection was lost. */
+function leaveToHome(message: string) {
+  connection = null;
+  latest = null;
+  for (const id of ["lobby", "game", "end"]) element(id).hidden = true;
+  element("home").hidden = false;
+  errorText.textContent = message;
 }
 
 async function enter(code: string | null) {
   errorText.textContent = "";
   for (const button of homeButtons) button.disabled = true;
   try {
-    connection = await connect(nameInput.value, code, showState);
+    connection = await connect(nameInput.value, code, receive);
     element("room-code").textContent = connection.code;
     history.replaceState(null, "", inviteLink(connection.code));
+    connection.room.onLeave(() => leaveToHome("The connection was lost. Join again."));
     element("home").hidden = true;
-    element("lobby").hidden = false;
+    if (latest) receive(latest);
   } catch (error) {
     errorText.textContent = error instanceof Error ? error.message : String(error);
   } finally {
@@ -45,6 +54,9 @@ element("join-form").addEventListener("submit", (event) => {
   if (code) enter(code);
   else errorText.textContent = "A room code has 4 letters.";
 });
+
+element("start").addEventListener("click", () => connection?.room.send(MESSAGE.start));
+element("again").addEventListener("click", () => connection?.room.send(MESSAGE.again));
 
 element("copy").addEventListener("click", async (event) => {
   if (!connection) return;

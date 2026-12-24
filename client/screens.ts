@@ -1,0 +1,38 @@
+import { MIN_PLAYERS, ROUND_SECONDS } from "../shared/config.ts";
+import type { GameState } from "../shared/state.ts";
+import { element } from "./dom.ts";
+import { endMessage, lobbyHint } from "./texts.ts";
+
+const start = element<HTMLButtonElement>("start");
+
+/** Shows the screen that belongs to the phase, and fills in its text. */
+export function showScreens(state: GameState, me: string): void {
+  const ended = state.phase === "won" || state.phase === "lost";
+  element("lobby").hidden = state.phase !== "lobby";
+  element("game").hidden = state.phase === "lobby";
+  element("end").hidden = !ended;
+
+  if (state.phase === "lobby") {
+    element("crew").replaceChildren(
+      ...state.players.map((player) => {
+        const item = document.createElement("li");
+        const notes = [player.id === me && "you", player.id === state.host && "host"];
+        const note = notes.filter(Boolean).join(", ");
+        item.textContent = note ? `${player.name} (${note})` : player.name;
+        return item;
+      }),
+    );
+    start.hidden = state.host !== me;
+    start.disabled = state.players.length < MIN_PLAYERS;
+    element("lobby-hint").textContent = lobbyHint(state, me);
+    return;
+  }
+
+  element("stars").textContent = `${state.collected} of ${state.goal}`;
+  element<HTMLProgressElement>("dawn").value = 1 - state.timeLeft / ROUND_SECONDS;
+  if (ended) {
+    const { title, text } = endMessage(state);
+    element("end-title").textContent = title;
+    element("end-text").textContent = text;
+  }
+}

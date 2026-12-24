@@ -11,3 +11,10 @@ export const ROUND_SECONDS = 120;
 
 /** Stars the crew needs, by number of players. */
 export const GOAL: Record<number, number> = { 2: 20, 3: 30, 4: 40 };
+
+export const LIGHT = {
+  radius: 17,
+  speed: 340,
+  /** How quickly a light reaches the speed the player asks for. Higher is snappier. */
+  response: 9,
+};

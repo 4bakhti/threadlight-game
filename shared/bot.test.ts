@@ -106,3 +106,27 @@ test("a bot that is out asks for nothing", () => {
   findPlayer(state, "bot0").lit = false;
   expect(botInput(state, "bot0")).toEqual({ x: 0, y: 0 });
 });
+
+test("bots do not pile up on each other", () => {
+  let ticks = 0;
+  let piled = 0;
+  for (const seed of seeds.slice(0, 5)) {
+    playRound(crew(3, seed), (state) => {
+      personLeads(state);
+      const bots = state.players.filter((player) => player.isBot);
+      const isClose = bots.some((one, index) =>
+        bots.slice(index + 1).some((other) => Math.hypot(one.x - other.x, one.y - other.y) < 45),
+      );
+      ticks++;
+      if (isClose) piled++;
+    });
+  }
+  expect(piled / ticks).toBeLessThan(0.1);
+});
+
+test("a bot in exactly the same place as a person moves away", () => {
+  const state = crew(1);
+  for (const player of state.players) Object.assign(player, { x: 600, y: 400 });
+  const { x, y } = botInput(state, "bot0");
+  expect(Math.hypot(x, y)).toBeGreaterThan(0.5);
+});

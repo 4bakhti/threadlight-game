@@ -1,4 +1,4 @@
-import { LEVELS, MIN_PLAYERS } from "../shared/config.ts";
+import { LEVELS, MAX_PLAYERS, MIN_PLAYERS } from "../shared/config.ts";
 import type { Difficulty } from "../shared/difficulty.ts";
 import { MESSAGE } from "../shared/messages.ts";
 import { nextLevel } from "../shared/painting.ts";
@@ -6,7 +6,8 @@ import type { Picture } from "../shared/picture.ts";
 import type { GameState } from "../shared/state.ts";
 import { element } from "./dom.ts";
 import { dotsFromPhoto, loadPhoto } from "./photo.ts";
-import { lobbyHint, startLabel } from "./texts.ts";
+import { LIGHT_COLOURS } from "./renderer.ts";
+import { lobbyHint, playerLabel, startLabel } from "./texts.ts";
 
 interface BuiltIn {
   title: string;
@@ -58,6 +59,7 @@ function choose(name: string, value: string): void {
 /** The lobby. The host chooses, and the other players see the choices. */
 export class Lobby {
   private busy = false;
+  private drawnSeats = "";
 
   constructor(private readonly send: Send) {
     radios("difficulty", DIFFICULTIES, send);
@@ -115,15 +117,7 @@ export class Lobby {
 
   show(state: GameState, me: string): void {
     const isHost = state.host === me;
-    element("crew").replaceChildren(
-      ...state.players.map((player) => {
-        const item = document.createElement("li");
-        const notes = [player.id === me && "you", player.id === state.host && "host"];
-        const note = notes.filter(Boolean).join(", ");
-        item.textContent = note ? `${player.name} (${note})` : player.name;
-        return item;
-      }),
-    );
+    this.showSeats(state, me);
     choose("difficulty", state.difficulty);
     choose("levels", String(state.levels));
     element<HTMLFieldSetElement>("choices").disabled = !isHost;
@@ -135,5 +129,52 @@ export class Lobby {
     start.disabled = state.players.length < MIN_PLAYERS;
     start.textContent = startLabel(state, nextLevel(state));
     element("lobby-hint").textContent = lobbyHint(state, me);
+  }
+
+  /** Shows all four seats. The host can fill an empty seat with a bot, or clear it again. */
+  private showSeats(state: GameState, me: string): void {
+    const seats = [...Array(MAX_PLAYERS).keys()].map((seat) =>
+      state.players.find((player) => player.seat === seat),
+    );
+    const now = JSON.stringify([
+      seats.map((player) => player && [player.id, player.name]),
+      state.host,
+    ]);
+    if (now === this.drawnSeats) return;
+    this.drawnSeats = now;
+
+    const crew = element("crew");
+    const hadFocus = crew.contains(document.activeElement);
+    const isHost = state.host === me;
+    crew.replaceChildren(
+      ...seats.map((player, seat) => {
+        const item = document.createElement("li");
+        const name = document.createElement("span");
+        name.textContent = player ? playerLabel(player, state.host, me) : "Empty seat";
+        name.style.setProperty("--light", LIGHT_COLOURS[seat] ?? "");
+        name.className = player ? "taken" : "empty";
+        item.append(name);
+        if (isHost && !player) {
+          item.append(this.seatButton("Add a bot", () => this.send(MESSAGE.addBot)));
+        } else if (isHost && player?.isBot) {
+          const remove = () => this.send(MESSAGE.removeBot, { id: player.id });
+          const button = this.seatButton("Remove", remove);
+          button.ariaLabel = `Remove ${player.name}`;
+          item.append(button);
+        }
+        return item;
+      }),
+    );
+    // Keyboard players keep their place when the seats are drawn again.
+    if (hadFocus) crew.querySelector("button")?.focus();
+  }
+
+  private seatButton(text: string, act: () => void): HTMLButtonElement {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "quiet";
+    button.textContent = text;
+    button.addEventListener("click", act);
+    return button;
   }
 }

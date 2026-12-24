@@ -93,6 +93,16 @@ function goal(state: GameState, bot: Player): Vec {
   return { x: partner.x + (fits ? side : -side) * REST, y: partner.y };
 }
 
+/** Leads around a light that is too close, on the side that is closer to the target. */
+function aside(bot: Player, other: Player, target: Vec): Vec {
+  // Two lights in exactly the same place part by their seats.
+  if (distance(bot, other) < 1)
+    return insideArena({ x: bot.x + (bot.seat - other.seat) * 100, y: bot.y });
+  const options = [0, 1.2, -1.2].map((turn) => insideArena(past(other, bot, 100, turn)));
+  options.sort((one, next) => distance(one, target) - distance(next, target));
+  return options[0] ?? target;
+}
+
 /** A light that is out, if this bot is the closest one that can help. */
 function toRescue(state: GameState, bot: Player): Player | undefined {
   return state.players.find((player) => {
@@ -123,6 +133,12 @@ export function botInput(state: GameState, id: string): Vec {
     const isStuck = distance(refuge, bot) < 60;
     target = isStuck ? insideArena(past(threat, bot, 200, Math.PI / 2)) : refuge;
   }
+
+  // Lights that lie on top of each other have no thread, and a person would lose sight of theirs.
+  const crowd = state.players.find(
+    (other) => other !== bot && other.lit && distance(other, bot) < BOT.keepsAway,
+  );
+  if (crowd && !out && !threat) target = aside(bot, crowd, target);
 
   const x = target.x - bot.x;
   const y = target.y - bot.y;

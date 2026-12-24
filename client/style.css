@@ -140,10 +140,33 @@ button:disabled,
 }
 
 #crew li {
-  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 48px;
+  padding: 6px 6px 6px 14px;
   border-radius: 14px;
   background: #1a2540;
   text-align: left;
+}
+
+#crew span::before {
+  content: "";
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 10px;
+  border: 2px solid var(--light);
+  border-radius: 50%;
+}
+
+#crew .taken::before {
+  background: var(--light);
+}
+
+#crew .empty {
+  color: var(--muted);
 }
 
 #game {
@@ -392,4 +415,10 @@ figure canvas {
 #map small {
   font-weight: 400;
   white-space: nowrap;
+}
+
+#crew button {
+  min-height: 36px;
+  padding: 0 12px;
+  font-size: 0.9rem;
 }

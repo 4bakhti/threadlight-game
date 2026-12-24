@@ -28,6 +28,7 @@ export function showScreens(state: GameState, me: string): void {
     return;
   }
 
+  element("level").textContent = `${state.level + 1} of ${state.levels}`;
   element("stars").textContent = `${state.collected} of ${state.goal}`;
   const timer = element("timer");
   timer.textContent = clock(state.timeLeft);

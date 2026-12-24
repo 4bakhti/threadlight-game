@@ -43,7 +43,9 @@ async function enter(code: string | null) {
   errorText.textContent = "";
   for (const button of homeButtons) button.disabled = true;
   try {
-    connection = await connect(nameInput.value, code, receive);
+    connection = await connect(nameInput.value, code, receive, (picture) =>
+      renderer.picture.setPicture(picture),
+    );
     element("room-code").textContent = connection.code;
     history.replaceState(null, "", inviteLink(connection.code));
     connection.room.onLeave(() => leaveToHome("The connection was lost. Join again."));
@@ -93,8 +95,17 @@ function sendInput() {
 }
 setInterval(sendInput, 1000 / TICK_RATE);
 
+const preview = element<HTMLCanvasElement>("preview");
+let previewVersion = 0;
+let previewLevel: number | undefined;
+
 function drawFrame(milliseconds: number) {
   if (connection) renderer.draw(milliseconds / 1000, connection.me);
+  if (previewVersion !== renderer.picture.version || previewLevel !== latest?.level) {
+    previewVersion = renderer.picture.version;
+    previewLevel = latest?.level;
+    renderer.picture.drawPreview(preview, latest?.patches ? latest.level : null);
+  }
   requestAnimationFrame(drawFrame);
 }
 requestAnimationFrame(drawFrame);

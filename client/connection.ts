@@ -1,6 +1,7 @@
 import { Client, type Room } from "@colyseus/sdk";
 import { SERVER_PORT } from "../shared/config.ts";
-import { MESSAGE, ROOM, SNAPSHOT } from "../shared/messages.ts";
+import { MESSAGE, PICTURE, ROOM, SNAPSHOT } from "../shared/messages.ts";
+import type { Picture } from "../shared/picture.ts";
 import type { GameState } from "../shared/state.ts";
 
 /** In development the server runs on its own port. Otherwise it also serves this page. */
@@ -29,10 +30,12 @@ export async function connect(
   name: string,
   code: string | null,
   onSnapshot: (state: GameState) => void,
+  onPicture: (picture: Picture) => void,
 ): Promise<Connection> {
   try {
     const room = code ? await client.joinById(code, { name }) : await client.create(ROOM, { name });
     room.onMessage(SNAPSHOT, onSnapshot);
+    room.onMessage(PICTURE, onPicture);
     room.send(MESSAGE.hello);
     return { room, code: room.roomId, me: room.sessionId };
   } catch (error) {

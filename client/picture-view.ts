@@ -49,6 +49,8 @@ export class PictureView {
   private shown: string[] = [];
   private landings: { level: number; patch: number; at: number }[] = [];
   private sparkles: { patch: Patch; start: number }[] = [];
+  private glow = layer(1, 1);
+  private glowVersion = -1;
   /** Changes whenever small copies of the picture have to be drawn again. */
   version = 0;
 
@@ -259,5 +261,49 @@ export class PictureView {
     context.strokeStyle = "#ffffff";
     context.lineWidth = 8;
     context.strokeRect(box.x * scale, box.y * scale, box.width * scale, box.height * scale);
+  }
+
+  /** The finished picture with a soft light around it that slowly breathes. */
+  drawFinished(context: Context, around: Box, now: number): void {
+    const box = this.drawWhole(context, around, now, 0);
+    if (!box || !this.progress) return;
+    if (this.glowVersion !== this.version) {
+      this.glowVersion = this.version;
+      // A tiny copy becomes blurry when it is drawn large, which costs far less than a filter.
+      const { canvas } = this.glow;
+      canvas.width = 80;
+      canvas.height = Math.round((80 * box.height) / box.width);
+      this.glow.imageSmoothingQuality = "high";
+      this.glow.drawImage(this.progress.canvas, 0, 0, canvas.width, canvas.height);
+    }
+    context.save();
+    context.globalCompositeOperation = "lighter";
+    context.globalAlpha = 0.28 + 0.12 * Math.sin(now * 1.4);
+    context.drawImage(this.glow.canvas, box.x, box.y, box.width, box.height);
+    context.restore();
+  }
+
+  /** The painted picture as an image file, with a line of text below it. */
+  async toImage(caption: string): Promise<Blob> {
+    if (!this.progress) throw new Error("There is no picture yet");
+    const { canvas: source } = this.progress;
+    const margin = 40;
+    const context = layer(1, 1);
+    const { canvas } = context;
+    canvas.width = source.width + margin * 2;
+    canvas.height = source.height + margin * 2 + 50;
+    context.fillStyle = "#0a0b20";
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(source, margin, margin);
+    context.fillStyle = "#a9b8ce";
+    context.font = "600 26px system-ui, sans-serif";
+    context.textAlign = "center";
+    context.fillText(caption, canvas.width / 2, canvas.height - margin, source.width);
+    return new Promise((resolve, reject) =>
+      canvas.toBlob(
+        (blob) => (blob ? resolve(blob) : reject(new Error("The image could not be made"))),
+        "image/png",
+      ),
+    );
   }
 }

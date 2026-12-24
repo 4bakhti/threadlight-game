@@ -9,6 +9,7 @@ import { LevelEnd } from "./level-end.ts";
 import { Lobby } from "./lobby.ts";
 import { Renderer } from "./renderer.ts";
 import { showScreens } from "./screens.ts";
+import { caption } from "./texts.ts";
 
 const nameInput = element<HTMLInputElement>("name");
 const codeInput = element<HTMLInputElement>("code");
@@ -24,7 +25,15 @@ const renderer = new Renderer(element<HTMLCanvasElement>("sky"));
 const controls = new Controls(element("game"));
 const send = (type: string, message?: unknown) => connection?.room.send(type, message);
 const lobby = new Lobby(send);
-const levelEnd = new LevelEnd(send);
+const levelEnd = new LevelEnd(send, async (state) => {
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(await renderer.picture.toImage(caption(pictureTitle, state)));
+  link.download = `threadlight-${pictureTitle}.png`;
+  link.click();
+  // The browser needs the address until the download has started.
+  setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
+});
+let pictureTitle = "Picture";
 let latest: GameState | null = null;
 let sent: Vec = { x: 0, y: 0 };
 
@@ -42,6 +51,7 @@ function receive(state: GameState) {
 function receivePicture(picture: Picture) {
   renderer.picture.setPicture(picture);
   if (latest) renderer.picture.update(latest, performance.now() / 1000);
+  pictureTitle = picture.title;
   lobby.showPicture(picture);
 }
 

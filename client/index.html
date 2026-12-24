@@ -3,11 +3,33 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Catch falling stars together with the thread between you." />
     <title>Threadlight</title>
+    <link rel="icon" href="data:," />
     <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
-    <main id="app"></main>
+    <main>
+      <section id="home" class="panel">
+        <h1>Threadlight</h1>
+        <p>A thread of light stretches between you and your friends. Catch falling stars with it.</p>
+        <form id="join-form">
+          <label>Your name <input id="name" maxlength="14" autocomplete="nickname" /></label>
+          <button id="create" type="button">Create a room</button>
+          <p class="divider">or join a friend</p>
+          <label>Room code <input id="code" maxlength="4" autocomplete="off" spellcheck="false" /></label>
+          <button id="join" type="submit" class="quiet">Join room</button>
+          <p id="home-error" class="error" role="alert"></p>
+        </form>
+      </section>
+
+      <section id="lobby" class="panel" hidden>
+        <p>Room code</p>
+        <p id="room-code" class="code"></p>
+        <button id="copy" type="button" class="quiet">Copy invite link</button>
+        <ul id="crew"></ul>
+      </section>
+    </main>
     <script type="module" src="./main.ts"></script>
   </body>
 </html>

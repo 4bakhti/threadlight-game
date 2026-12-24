@@ -35,7 +35,7 @@ test("a star that reaches the ground is gone and counts as missed", () => {
   const state = roundWith([]);
   state.smallStarIn = 100;
   const y = ARENA.ground - 1;
-  state.stars = [{ id: 1, kind: "small", x: 400, y, px: 400, py: y, vx: 0, vy: 100 }];
+  state.stars = [{ id: 1, kind: "small", patch: 0, x: 400, y, px: 400, py: y, vx: 0, vy: 100 }];
   updateStars(state, TICK_SECONDS);
   expect(state.stars).toEqual([]);
   expect(state.missed).toBe(1);
@@ -55,7 +55,9 @@ test.each([
 test("a star turns back at the side of the arena", () => {
   const state = roundWith([]);
   state.smallStarIn = 100;
-  state.stars = [{ id: 1, kind: "small", x: 15, y: 100, px: 15, py: 100, vx: -40, vy: 0 }];
+  state.stars = [
+    { id: 1, kind: "small", patch: 0, x: 15, y: 100, px: 15, py: 100, vx: -40, vy: 0 },
+  ];
   for (let tick = 0; tick < 30; tick++) updateStars(state, TICK_SECONDS);
   expect(state.stars[0]?.x).toBeGreaterThan(30);
 });

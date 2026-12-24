@@ -1,7 +1,9 @@
-import { ARENA, GOAL, MAX_PLAYERS, STAR } from "./config.ts";
+import { ARENA, GOAL, LEVELS, MAX_PLAYERS, STAR } from "./config.ts";
 import { type Difficulty, tuningOf } from "./difficulty.ts";
+import { holesIn, nextLevel, startPainting } from "./painting.ts";
 
-export type Phase = "lobby" | "playing" | "won" | "lost";
+/** `won` and `lost` are the pause after a level. `finished` shows the whole picture. */
+export type Phase = "lobby" | "playing" | "won" | "lost" | "finished";
 
 export interface Vec {
   x: number;
@@ -38,6 +40,8 @@ export interface Thread {
 export interface Star extends Vec {
   id: number;
   kind: "small" | "big";
+  /** The patch of the picture that this star paints. */
+  patch: number;
   vx: number;
   vy: number;
   /** Where the star was one step ago, so that fast stars cannot jump over a thread. */
@@ -55,6 +59,8 @@ export type EventKind = "catch" | "trap" | "miss" | "snap" | "cut" | "out" | "re
 /** Something that happened in the last step. The client uses it for effects and sound. */
 export interface GameEvent extends Vec {
   kind: EventKind;
+  /** The patches that a caught star painted. */
+  patches?: number[];
 }
 
 export interface GameState {
@@ -66,6 +72,12 @@ export interface GameState {
   /** The level that is played, counted from 0, and how many there are. */
   level: number;
   levels: number;
+  /** Patches in every level. It is 0 until the crew starts a picture. */
+  patches: number;
+  /** One text per level with a 1 for every painted patch and a 0 for every hole. */
+  painted: string[];
+  /** How many levels the crew has played to the end, won or lost. */
+  reached: number;
   timeLeft: number;
   /** Length of the level, so that a client can show the share that has passed. */
   seconds: number;
@@ -92,7 +104,10 @@ export function createState(): GameState {
     host: null,
     difficulty: "medium",
     level: 0,
-    levels: 1,
+    levels: LEVELS[0] ?? 1,
+    patches: 0,
+    painted: [],
+    reached: 0,
     timeLeft: 0,
     seconds: 0,
     collected: 0,
@@ -148,22 +163,27 @@ export function removePlayer(state: GameState, id: string): void {
   if (state.host === id) state.host = state.players[0]?.id ?? null;
 }
 
-/** Clears the last round but keeps the crew, their seats and the host. */
+/** Clears the last round but keeps the crew, the settings and what is painted so far. */
 export function returnToLobby(state: GameState): void {
-  const { players: crew, host, difficulty } = state;
-  Object.assign(state, createState(), { host, difficulty });
+  const { players: crew, host, difficulty, level, levels, patches, painted, reached } = state;
+  const kept = { host, difficulty, level, levels, patches, painted, reached };
+  Object.assign(state, createState(), kept);
   for (const { id, name, seat } of crew) state.players.push(newPlayer(id, name, seat));
 }
 
-/** Starts a new round with the same crew. */
-export function startRound(state: GameState, seed: number): void {
+/** Starts a level with the same crew. Without a level it goes on where the crew left off. */
+export function startRound(state: GameState, seed: number, level?: number): void {
   returnToLobby(state);
+  if (state.patches === 0)
+    startPainting(state, GOAL[state.players.length] ?? GOAL[MAX_PLAYERS] ?? 1);
+  state.level = level ?? nextLevel(state) ?? 0;
   const { seconds, firstShadow } = tuningOf(state);
   Object.assign(state, {
     phase: "playing",
     timeLeft: seconds,
     seconds,
-    goal: GOAL[state.players.length] ?? GOAL[MAX_PLAYERS],
+    goal: state.patches,
+    collected: state.patches - holesIn(state, state.level).length,
     random: seed >>> 0,
     bigStarIn: STAR.big.every,
     shadowIn: firstShadow,

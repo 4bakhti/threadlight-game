@@ -1,5 +1,6 @@
 import { ARENA, STAR } from "./config.ts";
 import { tuningOf } from "./difficulty.ts";
+import { pickPatch } from "./painting.ts";
 import { between } from "./random.ts";
 import type { GameState, Star } from "./state.ts";
 
@@ -10,6 +11,7 @@ function dropStar(state: GameState, kind: Star["kind"]): void {
   state.stars.push({
     id: state.nextId++,
     kind,
+    patch: pickPatch(state),
     x,
     y,
     px: x,

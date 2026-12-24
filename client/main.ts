@@ -1,6 +1,8 @@
 import { TICK_RATE } from "../shared/config.ts";
 import { MESSAGE } from "../shared/messages.ts";
+import { nextLevel } from "../shared/painting.ts";
 import type { Picture } from "../shared/picture.ts";
+import { progressOf } from "../shared/progress.ts";
 import type { GameState, Vec } from "../shared/state.ts";
 import { type Connection, cleanCode, connect, invitedTo, inviteLink } from "./connection.ts";
 import { Controls } from "./controls.ts";
@@ -8,8 +10,9 @@ import { element } from "./dom.ts";
 import { LevelEnd } from "./level-end.ts";
 import { Lobby } from "./lobby.ts";
 import { Renderer } from "./renderer.ts";
+import { forget, load, type Save, save } from "./save.ts";
 import { showScreens } from "./screens.ts";
-import { caption } from "./texts.ts";
+import { caption, continueLabel } from "./texts.ts";
 
 const nameInput = element<HTMLInputElement>("name");
 const codeInput = element<HTMLInputElement>("code");
@@ -17,6 +20,7 @@ const errorText = element("home-error");
 const homeButtons = [
   element<HTMLButtonElement>("create"),
   element<HTMLButtonElement>("join"),
+  element<HTMLButtonElement>("continue"),
 ] as const;
 
 let connection: Connection | null = null;
@@ -26,32 +30,52 @@ const controls = new Controls(element("game"));
 const send = (type: string, message?: unknown) => connection?.room.send(type, message);
 const lobby = new Lobby(send);
 const levelEnd = new LevelEnd(send, async (state) => {
+  const title = currentPicture?.title ?? "Picture";
   const link = document.createElement("a");
-  link.href = URL.createObjectURL(await renderer.picture.toImage(caption(pictureTitle, state)));
-  link.download = `threadlight-${pictureTitle}.png`;
+  link.href = URL.createObjectURL(await renderer.picture.toImage(caption(title, state)));
+  link.download = `threadlight-${title}.png`;
   link.click();
   // The browser needs the address until the download has started.
   setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
 });
-let pictureTitle = "Picture";
+let currentPicture: Picture | null = null;
 let latest: GameState | null = null;
 let sent: Vec = { x: 0, y: 0 };
 
 function receive(state: GameState) {
+  const isNewPhase = state.phase !== latest?.phase;
   // A new round starts with every light at rest, so a key that is already down is sent again.
-  if (state.phase !== latest?.phase) sent = { x: 0, y: 0 };
+  if (isNewPhase) sent = { x: 0, y: 0 };
   latest = state;
   renderer.receive(state, performance.now() / 1000);
   if (!connection) return;
   showScreens(state);
   lobby.show(state, connection.me);
   levelEnd.show(state, connection.me);
+  if (isNewPhase && state.host === connection.me) remember(state);
+}
+
+/** After every level the host's browser keeps the picture, so the crew can go on another day. */
+function remember(state: GameState) {
+  if (!currentPicture || !["won", "lost", "finished"].includes(state.phase)) return;
+  if (nextLevel(state) === null) forget(localStorage);
+  else save(localStorage, { picture: currentPicture, progress: progressOf(state) });
+}
+
+/** Offers to continue on the first screen, when this browser remembers a picture. */
+function offerSave() {
+  const saved = load(localStorage);
+  const button = element("continue");
+  button.hidden = !saved;
+  if (!saved) return;
+  const { picture, progress } = saved;
+  button.textContent = continueLabel(picture.title, progress.levels, nextLevel(progress));
 }
 
 function receivePicture(picture: Picture) {
   renderer.picture.setPicture(picture);
   if (latest) renderer.picture.update(latest, performance.now() / 1000);
-  pictureTitle = picture.title;
+  currentPicture = picture;
   lobby.showPicture(picture);
 }
 
@@ -62,9 +86,10 @@ function leaveToHome(message: string) {
   for (const id of ["lobby", "game", "end"]) element(id).hidden = true;
   element("home").hidden = false;
   errorText.textContent = message;
+  offerSave();
 }
 
-async function enter(code: string | null) {
+async function enter(code: string | null, saved: Save | null = null) {
   errorText.textContent = "";
   for (const button of homeButtons) button.disabled = true;
   try {
@@ -74,7 +99,8 @@ async function enter(code: string | null) {
     connection.room.onLeave(() => leaveToHome("The connection was lost. Join again."));
     element("home").hidden = true;
     if (latest) receive(latest);
-    if (!code) await lobby.useDefault();
+    if (saved) send(MESSAGE.resume, saved);
+    else if (!code) await lobby.useDefault();
   } catch (error) {
     errorText.textContent = error instanceof Error ? error.message : String(error);
   } finally {
@@ -83,6 +109,7 @@ async function enter(code: string | null) {
 }
 
 homeButtons[0].addEventListener("click", () => enter(null));
+homeButtons[2].addEventListener("click", () => enter(null, load(localStorage)));
 element("join-form").addEventListener("submit", (event) => {
   event.preventDefault();
   const code = cleanCode(codeInput.value);
@@ -134,3 +161,4 @@ function drawFrame(milliseconds: number) {
 requestAnimationFrame(drawFrame);
 
 codeInput.value = invitedTo(location.search) ?? "";
+offerSave();

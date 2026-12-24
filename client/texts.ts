@@ -14,6 +14,11 @@ export function startLabel(state: GameState, next: number | null): string {
   return isRunning ? `Continue with level ${next + 1} of ${state.levels}` : "Start";
 }
 
+/** The button on the first screen for a picture that this browser remembers. */
+export function continueLabel(title: string, levels: number, next: number | null): string {
+  return next === null ? `Continue ${title}` : `Continue ${title}, level ${next + 1} of ${levels}`;
+}
+
 /** Seconds as a clock, such as 1:24. It shows 0:01 until the time is really over. */
 export function clock(seconds: number): string {
   const whole = Math.max(0, Math.ceil(seconds));

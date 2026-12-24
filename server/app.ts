@@ -4,6 +4,7 @@ import { Server } from "@colyseus/core";
 import { WebSocketTransport } from "@colyseus/ws-transport";
 import express from "express";
 import { ROOM } from "../shared/messages.ts";
+import { MAX_MESSAGE } from "../shared/picture.ts";
 import { CrewRoom } from "./room.ts";
 
 const clientBuild = fileURLToPath(new URL("../dist", import.meta.url));
@@ -12,7 +13,7 @@ const clientBuild = fileURLToPath(new URL("../dist", import.meta.url));
 export function createGameServer(): Server {
   const server = new Server({
     greet: false,
-    transport: new WebSocketTransport(),
+    transport: new WebSocketTransport({ maxPayload: MAX_MESSAGE }),
     express: (app) => {
       if (existsSync(clientBuild)) app.use(express.static(clientBuild));
     },

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { parseInput, parseName } from "./messages.ts";
+import { parseInput, parseName, parseSetup } from "./messages.ts";
 
 describe("parseInput", () => {
   test("keeps a direction that is not longer than 1", () => {
@@ -39,4 +39,13 @@ describe("parseName", () => {
   test.each([undefined, 7, "", "   ", "\u0000\u0007"])("falls back to Player for %j", (raw) => {
     expect(parseName(raw)).toBe("Player");
   });
+});
+
+test("a setup keeps valid choices and ignores the rest", () => {
+  expect(parseSetup({ difficulty: "hard", levels: 20, collected: 99 })).toEqual({
+    difficulty: "hard",
+    levels: 20,
+  });
+  expect(parseSetup({ difficulty: "toString", levels: 7 })).toEqual({});
+  expect(parseSetup(null)).toEqual({});
 });

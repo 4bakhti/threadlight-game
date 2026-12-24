@@ -1,7 +1,16 @@
 import { randomInt } from "node:crypto";
 import { type Client, matchMaker, Room } from "@colyseus/core";
 import { MAX_PLAYERS, MIN_PLAYERS, TICK_RATE, TICK_SECONDS } from "../shared/config.ts";
-import { MESSAGE, parseInput, parseName, SNAPSHOT } from "../shared/messages.ts";
+import {
+  MESSAGE,
+  PICTURE,
+  parseInput,
+  parseName,
+  parseSetup,
+  SNAPSHOT,
+} from "../shared/messages.ts";
+import { canPlay, clearPainting, finishPicture, nextLevel } from "../shared/painting.ts";
+import { type Picture, parsePicture } from "../shared/picture.ts";
 import {
   addPlayer,
   createState,
@@ -23,30 +32,79 @@ async function freeRoomCode(): Promise<string> {
 export class CrewRoom extends Room {
   override maxClients = MAX_PLAYERS;
   readonly game = createState();
+  private picture: Picture | null = null;
 
   override async onCreate() {
     this.roomId = await freeRoomCode();
     await this.setPrivate(true);
     // A client says hello once it is listening, so it cannot miss its first snapshot.
-    this.onMessage(MESSAGE.hello, (client) => client.send(SNAPSHOT, this.game));
+    this.onMessage(MESSAGE.hello, (client) => {
+      if (this.picture) client.send(PICTURE, this.picture);
+      client.send(SNAPSHOT, this.game);
+    });
     this.onMessage(MESSAGE.input, (client, message) => this.steer(client, message));
-    this.onMessage(MESSAGE.start, (client) => this.start(client));
-    this.onMessage(MESSAGE.again, () => this.playAgain());
+    this.onHostMessage(MESSAGE.picture, (message) => this.choosePicture(message));
+    this.onHostMessage(MESSAGE.setup, (message) => this.setUp(message));
+    this.onHostMessage(MESSAGE.start, () => this.start());
+    this.onHostMessage(MESSAGE.play, (message) => this.play(message));
+    this.onHostMessage(MESSAGE.finish, () => finishPicture(this.game));
+    this.onHostMessage(MESSAGE.again, () => this.newPicture());
     this.setFixedTimestep(() => this.tick(), TICK_RATE);
   }
 
-  /** Only the host can start, and only with enough players. Nobody can join a running round. */
-  private start(client: Client) {
-    const { phase, host, players } = this.game;
-    if (phase !== "lobby" || client.sessionId !== host || players.length < MIN_PLAYERS) return;
-    startRound(this.game, randomInt(2 ** 32));
-    this.lock();
-    this.sendSnapshot();
+  /** Listens to a choice that only the host may make, and shows everyone the result. */
+  private onHostMessage(type: string, act: (message: unknown) => void) {
+    this.onMessage(type, (client, message: unknown) => {
+      if (client.sessionId !== this.game.host) return;
+      act(message);
+      this.sendSnapshot();
+    });
   }
 
-  /** After a round, any player can bring the crew back to the lobby. */
-  private playAgain() {
-    if (this.game.phase !== "won" && this.game.phase !== "lost") return;
+  private get paused(): boolean {
+    return ["won", "lost", "finished"].includes(this.game.phase);
+  }
+
+  private choosePicture(message: unknown) {
+    const picture = parsePicture(message);
+    if (!picture || this.game.phase !== "lobby") return;
+    this.picture = picture;
+    clearPainting(this.game);
+    this.broadcast(PICTURE, picture);
+  }
+
+  private setUp(message: unknown) {
+    if (this.game.phase !== "lobby") return;
+    const { difficulty, levels } = parseSetup(message);
+    if (difficulty) this.game.difficulty = difficulty;
+    if (!levels || levels === this.game.levels) return;
+    this.game.levels = levels;
+    clearPainting(this.game);
+  }
+
+  /** Starts a new picture, or goes on with the one the crew left. */
+  private start() {
+    if (this.game.phase !== "lobby") return;
+    if (nextLevel(this.game) === null) clearPainting(this.game);
+    this.startLevel();
+  }
+
+  /** After a level: tries it again, moves on, or goes back to a level with holes. */
+  private play(message: unknown) {
+    const level = (message as { level?: unknown } | null)?.level;
+    if (this.paused && canPlay(this.game, level)) this.startLevel(level);
+  }
+
+  private startLevel(level?: number) {
+    if (this.game.players.length < MIN_PLAYERS) return;
+    startRound(this.game, randomInt(2 ** 32), level);
+    this.lock();
+  }
+
+  /** Back to the lobby. A picture with levels left can be continued from there. */
+  private newPicture() {
+    if (!this.paused) return;
+    if (this.game.phase === "finished") clearPainting(this.game);
     this.openLobby();
   }
 
@@ -59,6 +117,8 @@ export class CrewRoom extends Room {
   private tick() {
     if (this.game.phase !== "playing") return;
     step(this.game, TICK_SECONDS);
+    // Friends can join between two levels.
+    if (this.game.phase !== "playing") this.unlock();
     this.sendSnapshot();
   }
 

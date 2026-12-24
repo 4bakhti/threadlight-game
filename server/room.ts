@@ -1,5 +1,6 @@
-import { randomInt } from "node:crypto";
+import { randomInt, randomUUID } from "node:crypto";
 import { type Client, matchMaker, Room } from "@colyseus/core";
+import { botInput } from "../shared/bot.ts";
 import { MAX_PLAYERS, MIN_PLAYERS, TICK_RATE, TICK_SECONDS } from "../shared/config.ts";
 import {
   MESSAGE,
@@ -29,6 +30,8 @@ async function freeRoomCode(): Promise<string> {
   }
 }
 
+const BOT_NAMES = ["Nova", "Luna", "Vega", "Orion"];
+
 /** One crew. The room owns the game state, and clients only receive copies of it. */
 export class CrewRoom extends Room {
   override maxClients = MAX_PLAYERS;
@@ -43,7 +46,7 @@ export class CrewRoom extends Room {
       if (this.picture) client.send(PICTURE, this.picture);
       client.send(SNAPSHOT, this.game);
     });
-    this.onMessage(MESSAGE.input, (client, message) => this.steer(client, message));
+    this.onMessage(MESSAGE.input, (client, message) => this.steer(client.sessionId, message));
     this.onHostMessage(MESSAGE.picture, (message) => this.choosePicture(message));
     this.onHostMessage(MESSAGE.resume, (message) => this.resume(message));
     this.onHostMessage(MESSAGE.setup, (message) => this.setUp(message));
@@ -51,6 +54,8 @@ export class CrewRoom extends Room {
     this.onHostMessage(MESSAGE.play, (message) => this.play(message));
     this.onHostMessage(MESSAGE.finish, () => finishPicture(this.game));
     this.onHostMessage(MESSAGE.again, () => this.newPicture());
+    this.onHostMessage(MESSAGE.addBot, () => this.addBot());
+    this.onHostMessage(MESSAGE.removeBot, (message) => this.removeBot(message));
     this.setFixedTimestep(() => this.tick(), TICK_RATE);
   }
 
@@ -128,20 +133,42 @@ export class CrewRoom extends Room {
 
   private tick() {
     if (this.game.phase !== "playing") return;
+    // Bots send the same kind of input as people, through the same checks.
+    for (const { id, isBot } of this.game.players)
+      if (isBot) this.steer(id, botInput(this.game, id));
     step(this.game, TICK_SECONDS);
     // Friends can join between two levels.
     if (this.game.phase !== "playing") this.unlock();
     this.sendSnapshot();
   }
 
-  /** The only thing a client can change during a round is where its own light wants to go. */
-  private steer(client: Client, message: unknown) {
+  /** Fills the next empty seat, until a level starts. */
+  private addBot() {
+    if (this.game.phase === "playing") return;
+    const taken = this.game.players.map((player) => player.name);
+    const name = BOT_NAMES.find((candidate) => !taken.includes(candidate)) ?? "Bot";
+    addPlayer(this.game, `bot-${randomUUID()}`, name, true);
+  }
+
+  private removeBot(message: unknown) {
+    if (this.game.phase === "playing") return;
+    const id = (message as { id?: unknown } | null)?.id;
+    const bot = this.game.players.find((player) => player.isBot && player.id === id);
+    if (bot) removePlayer(this.game, bot.id);
+  }
+
+  /** The only thing a player can change during a round is where their own light wants to go. */
+  private steer(id: string, message: unknown) {
     const input = parseInput(message);
-    const player = this.game.players.find((candidate) => candidate.id === client.sessionId);
+    const player = this.game.players.find((candidate) => candidate.id === id);
     if (input && player) player.input = input;
   }
 
   override onJoin(client: Client, options?: { name?: unknown }) {
+    // People go before bots: in a full crew the last bot makes room.
+    const { players } = this.game;
+    const lastBot = players.findLast((player) => player.isBot);
+    if (players.length >= MAX_PLAYERS && lastBot) removePlayer(this.game, lastBot.id);
     addPlayer(this.game, client.sessionId, parseName(options?.name));
     this.sendSnapshot(client);
   }

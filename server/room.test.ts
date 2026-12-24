@@ -217,3 +217,50 @@ test("a host goes on with a saved picture, and damaged progress is refused", asy
   const state = await seen.until((next) => next.phase === "playing");
   expect(state).toMatchObject({ level: 2, reached: 2 });
 });
+
+test("one person plays with a bot that moves through the same inputs", async () => {
+  const host = await server.client().create(ROOM, { name: "Ada" });
+  const seen = watch(host);
+  host.send(MESSAGE.addBot);
+  const lobby = await seen.until((state) => state.players.length === 2);
+  const [, bot] = lobby.players;
+  expect(bot).toMatchObject({ isBot: true, name: "Nova" });
+  expect(lobby.host).toBe(host.sessionId);
+  host.send(MESSAGE.start);
+  const start = await seen.until((state) => state.phase === "playing");
+  const later = await seen.until((state) => state.timeLeft < start.timeLeft - 1);
+  const place = (state: typeof start) => state.players.find((player) => player.isBot);
+  expect(place(later)?.input).not.toEqual({ x: 0, y: 0 });
+  expect(place(later)?.x).not.toBe(place(start)?.x);
+});
+
+test("only the host adds and removes bots, and only bots can be removed", async () => {
+  const host = await server.client().create(ROOM, {});
+  const guest = await server.client().joinById(host.roomId, {});
+  const seen = watch(host);
+  guest.send(MESSAGE.addBot);
+  host.send(MESSAGE.addBot);
+  const full = await seen.until((state) => state.players.length >= 3);
+  expect(full.players).toHaveLength(3);
+  const bot = full.players.find((player) => player.isBot);
+  guest.send(MESSAGE.removeBot, { id: bot?.id });
+  host.send(MESSAGE.removeBot, { id: guest.sessionId });
+  host.send(MESSAGE.removeBot, null);
+  host.send(MESSAGE.removeBot, { id: bot?.id });
+  const after = await seen.until((state) => state.players.length < 3);
+  expect(after.players.map((player) => player.id)).toEqual([host.sessionId, guest.sessionId]);
+});
+
+test("a friend takes the seat of a bot when the crew is full", async () => {
+  const host = await server.client().create(ROOM, {});
+  const seen = watch(host);
+  for (let count = 0; count < MAX_PLAYERS + 1; count++) host.send(MESSAGE.addBot);
+  const full = await seen.until((state) => state.players.length === MAX_PLAYERS);
+  expect(new Set(full.players.map((player) => player.name)).size).toBe(MAX_PLAYERS);
+  const friend = await server.client().joinById(host.roomId, { name: "Grace" });
+  const joined = await seen.until((state) =>
+    state.players.some((player) => player.id === friend.sessionId),
+  );
+  expect(joined.players).toHaveLength(MAX_PLAYERS);
+  expect(joined.players.filter((player) => player.isBot)).toHaveLength(MAX_PLAYERS - 2);
+});

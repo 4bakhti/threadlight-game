@@ -44,6 +44,14 @@ export const SHADOW = {
   lock: 1.5,
 };
 
+/** Bots are helpful but not perfect, so that people still have to lead. */
+export const BOT = {
+  /** Share of the full speed that a bot uses. */
+  pace: 0.7,
+  /** A bot only goes for stars this close to its partner. */
+  helpsWithin: 200,
+};
+
 export const GLOW = {
   /** Brightness a lit light gains back per second when no shadow touches it. */
   recovers: 0.12,

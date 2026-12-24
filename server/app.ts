@@ -15,6 +15,10 @@ export function createGameServer(): Server {
     greet: false,
     transport: new WebSocketTransport({ maxPayload: MAX_MESSAGE }),
     express: (app) => {
+      // The host and the evaluator ask here whether the game is up.
+      app.get("/health", (_request, response) => {
+        response.set("Cache-Control", "no-store").json({ status: "ok" });
+      });
       if (existsSync(clientBuild)) app.use(express.static(clientBuild));
     },
   });

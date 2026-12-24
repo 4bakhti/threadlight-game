@@ -7,6 +7,8 @@ import { Smoother } from "./smoothing.ts";
 export const LIGHT_COLOURS = ["#ff9a62", "#b79bff", "#7fe3ff", "#9cf5b5"];
 /** The part of the sky where the piece of the current level appears. */
 const SKY: Box = { x: 160, y: 100, width: 960, height: 510 };
+/** After a level the whole picture takes the upper part of the sky. */
+const GALLERY: Box = { x: 120, y: 24, width: 1040, height: 400 };
 const FULL_TURN = Math.PI * 2;
 
 type Rgb = [number, number, number];
@@ -58,6 +60,10 @@ export class Renderer {
     context.textBaseline = "middle";
 
     this.sky(now, dawn);
+    if (state.phase !== "playing") {
+      this.picture.drawWhole(context, GALLERY, now);
+      return;
+    }
     this.picture.drawPiece(context, state.level, SKY, now);
     for (const thread of state.threads) {
       const a = state.players.find((player) => player.id === thread.a);

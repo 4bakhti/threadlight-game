@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
-import { addPlayer, createState } from "../shared/state.ts";
-import { clock, endMessage, lobbyHint, startLabel } from "./texts.ts";
+import { addPlayer, createState, type GameState } from "../shared/state.ts";
+import { clock, endMessage, levelLabel, lobbyHint, startLabel } from "./texts.ts";
 
 test("the lobby tells each player what to do next", () => {
   const state = createState();
@@ -11,13 +11,38 @@ test("the lobby tells each player what to do next", () => {
   expect(lobbyHint(state, "g")).toBe("Ada starts the round.");
 });
 
-test("the end screen says how the round ended", () => {
+test("the card after a level says how it ended and who chooses", () => {
   const state = { ...createState(), collected: 9, goal: 25 };
-  expect(endMessage({ ...state, phase: "won", timeLeft: 1.2 }).text).toContain("1 second left");
-  expect(endMessage({ ...state, phase: "lost", lostBecause: "dark" }).title).toMatch(/lights/);
-  const dawn = endMessage({ ...state, phase: "lost", lostBecause: "dawn" });
+  addPlayer(state, "a", "Ada");
+  addPlayer(state, "g", "Grace");
+  const won = endMessage({ ...state, phase: "won", timeLeft: 1.2 }, "a");
+  expect(won).toEqual({
+    title: "Level 1 is complete!",
+    text: "Your crew did it with 1 second left.",
+  });
+  expect(endMessage({ ...state, phase: "lost", lostBecause: "dark" }, "a").title).toMatch(/lights/);
+  const dawn = endMessage({ ...state, phase: "lost", lostBecause: "dawn" }, "g");
   expect(dawn.title).toMatch(/Dawn/);
-  expect(dawn.text).toContain("9 of 25");
+  expect(dawn.text).toBe("Level 1: You painted 9 of 25 patches. Ada chooses what is next.");
+});
+
+test("the finished picture names the crew and admits its holes", () => {
+  const state: GameState = { ...createState(), phase: "finished", painted: ["111", "111"] };
+  addPlayer(state, "a", "Ada");
+  addPlayer(state, "g", "Grace");
+  expect(endMessage(state, "a")).toEqual({
+    title: "Your picture is complete!",
+    text: "Painted by Ada and Grace.",
+  });
+  expect(endMessage({ ...state, painted: ["111", "101"] }, "a").title).toMatch(/holes/);
+});
+
+test("the map names every level", () => {
+  expect([levelLabel(0, 2, 0), levelLabel(1, 2, 3), levelLabel(2, 2, 25)]).toEqual([
+    "Level 1, complete",
+    "Level 2, 3 patches missing",
+    "Level 3, not played yet",
+  ]);
 });
 
 test("the clock shows minutes and seconds, and 0:00 only when the time is over", () => {

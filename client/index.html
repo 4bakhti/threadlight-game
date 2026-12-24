@@ -61,7 +61,7 @@
       <section id="game" hidden>
         <canvas id="sky" aria-label="The night sky with your lights, threads and falling stars"></canvas>
         <canvas id="preview" width="0" height="0" aria-label="The whole picture"></canvas>
-        <header class="hud">
+        <header id="hud" class="hud">
           <p>Level <strong id="level"></strong></p>
           <p>Stars <strong id="stars"></strong></p>
           <p>Time left <strong id="timer" class="timer"></strong></p>
@@ -70,9 +70,15 @@
       </section>
 
       <section id="end" class="panel" hidden>
-        <h2 id="end-title">The round is over</h2>
-        <p id="end-text"></p>
-        <button id="again" type="button">Play again</button>
+        <h2 id="end-title">The level is over</h2>
+        <p id="end-text" aria-live="polite"></p>
+        <ol id="map" aria-label="Levels"></ol>
+        <div class="row">
+          <button id="next" type="button">Next level</button>
+          <button id="finish" type="button">See the picture</button>
+          <button id="retry" type="button" class="quiet">Try again</button>
+          <button id="again" type="button" class="quiet">Back to the lobby</button>
+        </div>
       </section>
     </main>
     <script type="module" src="./main.ts"></script>

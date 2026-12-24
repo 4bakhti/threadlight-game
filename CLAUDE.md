@@ -6,8 +6,6 @@ Threadlight is a cooperative browser game for 2 to 4 players. Each player is a l
 
 ## Repository layout
 
-<<<<<<< HEAD
-
 | Path                         | What it holds                                                                                                                |
 | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
 | `shared/`                    | The game rules and tuning values. Pure TypeScript: no Colyseus, no DOM, no Node modules, no clock and no `Math.random()`     |
@@ -16,15 +14,6 @@ Threadlight is a cooperative browser game for 2 to 4 players. Each player is a l
 | `client/`                    | The Vite browser client. It draws the state it receives and sends only input                                                 |
 | `.github/workflows/`         | `ci.yml` runs the checks, `security.yml` runs the audits and scans                                                           |
 | `.github/rulesets/main.json` | A copy of the rules that protect `main`. GitHub enforces its own copy, so change both together, and only when the human asks |
-| =======                      |
-| Path                         | What it holds                                                                                                                |
-| --------------------         | ------------------------------------------------------------------------------------------------------------------------     |
-| `shared/`                    | The game rules and tuning values. Pure TypeScript: no Colyseus, no DOM, no Node modules, no clock and no `Math.random()`     |
-| `shared/config.ts`           | Every tuning value, such as sizes, speeds and times                                                                          |
-| `server/`                    | The Colyseus server. It owns the game state and runs the rules from `shared/`                                                |
-| `client/`                    | The Vite browser client. It draws the state it receives and sends only input                                                 |
-| `.github/workflows/`         | `ci.yml` runs the checks, `security.yml` runs the audits and scans                                                           |
-> > > > > > > docs/7-issue-and-pr-templates
 
 Tests sit next to the file they test: `shared/config.ts` has `shared/config.test.ts`.
 

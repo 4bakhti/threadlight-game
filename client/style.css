@@ -140,6 +140,8 @@ button:disabled {
 #game {
   position: fixed;
   inset: 0;
+  touch-action: none;
+  user-select: none;
 }
 
 #sky {
@@ -148,7 +150,9 @@ button:disabled {
   height: 100%;
 }
 
+/* At the bottom, so the finished constellation stays in view. */
 #end {
+  align-self: end;
   z-index: 1;
 }
 

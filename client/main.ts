@@ -1,6 +1,8 @@
+import { TICK_RATE } from "../shared/config.ts";
 import { MESSAGE } from "../shared/messages.ts";
-import type { GameState } from "../shared/state.ts";
+import type { GameState, Vec } from "../shared/state.ts";
 import { type Connection, cleanCode, connect, invitedTo, inviteLink } from "./connection.ts";
+import { Controls } from "./controls.ts";
 import { element } from "./dom.ts";
 import { Renderer } from "./renderer.ts";
 import { showScreens } from "./screens.ts";
@@ -16,9 +18,13 @@ const homeButtons = [
 let connection: Connection | null = null;
 
 const renderer = new Renderer(element<HTMLCanvasElement>("sky"));
+const controls = new Controls(element("game"));
 let latest: GameState | null = null;
+let sent: Vec = { x: 0, y: 0 };
 
 function receive(state: GameState) {
+  // A new round starts with every light at rest, so a key that is already down is sent again.
+  if (state.phase !== latest?.phase) sent = { x: 0, y: 0 };
   latest = state;
   renderer.receive(state, performance.now() / 1000);
   if (connection) showScreens(state, connection.me);
@@ -74,6 +80,18 @@ element("copy").addEventListener("click", async (event) => {
     button.textContent = "Copy invite link";
   }, 2000);
 });
+
+/** Tells the server where this player wants to go, when that changed. */
+function sendInput() {
+  const me = latest?.players.find((player) => player.id === connection?.me);
+  if (!me || latest?.phase !== "playing") return;
+  const wanted = controls.direction(me, (page) => renderer.toArena(page));
+  if (Math.hypot(wanted.x - sent.x, wanted.y - sent.y) < 0.02 && (wanted.x || wanted.y)) return;
+  if (wanted.x === sent.x && wanted.y === sent.y) return;
+  sent = wanted;
+  connection?.room.send(MESSAGE.input, wanted);
+}
+setInterval(sendInput, 1000 / TICK_RATE);
 
 function drawFrame(milliseconds: number) {
   if (connection) renderer.draw(milliseconds / 1000, connection.me);

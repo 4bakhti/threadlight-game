@@ -8,8 +8,20 @@ import { element } from "./dom.ts";
 import { dotsFromPhoto, loadPhoto } from "./photo.ts";
 import { lobbyHint, startLabel } from "./texts.ts";
 
-const BUILT_IN = [
+interface BuiltIn {
+  title: string;
+  file: string;
+  credit?: string;
+}
+
+/** Sources and licences are in public/pictures/CREDITS.txt. */
+const BUILT_IN: BuiltIn[] = [
   { title: "Whale", file: "pictures/whale.svg" },
+  {
+    title: "Parliament",
+    file: "pictures/parliament.jpg",
+    credit: "Photo: Chasingwhereabouts, CC BY-SA 4.0",
+  },
   { title: "Football", file: "pictures/football.svg" },
 ];
 
@@ -54,12 +66,12 @@ export class Lobby {
     element("start").addEventListener("click", () => send(MESSAGE.start));
 
     element("built-in").replaceChildren(
-      ...BUILT_IN.map(({ title, file }) => {
+      ...BUILT_IN.map(({ title, file, credit }) => {
         const button = document.createElement("button");
         button.type = "button";
         button.className = "quiet";
         button.textContent = title;
-        button.addEventListener("click", () => this.usePhoto(file, title));
+        button.addEventListener("click", () => this.usePhoto(file, title, credit));
         return button;
       }),
     );
@@ -78,15 +90,16 @@ export class Lobby {
   /** A new room starts with a built-in picture, so a crew can play at once. */
   async useDefault(): Promise<void> {
     const [first] = BUILT_IN;
-    if (first) await this.usePhoto(first.file, first.title);
+    if (first) await this.usePhoto(first.file, first.title, first.credit);
   }
 
-  private async usePhoto(address: string, title: string): Promise<void> {
+  private async usePhoto(address: string, title: string, credit?: string): Promise<void> {
     if (this.busy) return;
     this.busy = true;
     element("photo-error").textContent = "";
     try {
-      this.send(MESSAGE.picture, dotsFromPhoto(await loadPhoto(address), title));
+      const picture = dotsFromPhoto(await loadPhoto(address), title);
+      this.send(MESSAGE.picture, credit ? { ...picture, credit } : picture);
     } catch (error) {
       element("photo-error").textContent = error instanceof Error ? error.message : String(error);
     } finally {
@@ -96,6 +109,8 @@ export class Lobby {
 
   showPicture(picture: Picture): void {
     element("picture-title").textContent = picture.title;
+    element("picture-credit").textContent = picture.credit ?? "";
+    element("credit-line").hidden = !picture.credit;
   }
 
   show(state: GameState, me: string): void {

@@ -204,6 +204,10 @@ button:disabled,
   background: var(--panel);
 }
 
+a {
+  color: var(--gold);
+}
+
 figcaption strong {
   color: #ffffff;
 }

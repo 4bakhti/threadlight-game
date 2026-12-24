@@ -1,0 +1,12 @@
+Built-in pictures of Threadlight
+
+parliament.jpg
+  "Budapest Parliament Building At Night" by Chasingwhereabouts
+  Source: https://commons.wikimedia.org/wiki/File:Budapest_Parliament_Building_At_Night.jpg
+  Licence: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
+  https://creativecommons.org/licenses/by-sa/4.0/
+  Changes: made smaller. The game turns it into coloured dots.
+  Pictures made from it in the game are shared under the same licence.
+
+whale.svg, football.svg
+  Made for Threadlight.

@@ -245,8 +245,8 @@ export class PictureView {
     const { whole, progress } = this;
     const context = canvas.getContext("2d");
     if (!whole || !context) return;
-    canvas.width = 480;
-    canvas.height = Math.round((480 * whole.canvas.height) / whole.canvas.width);
+    canvas.width = 960;
+    canvas.height = Math.round((960 * whole.canvas.height) / whole.canvas.width);
     const all = { x: 0, y: 0, width: canvas.width, height: canvas.height };
     context.imageSmoothingQuality = "high";
     context.fillStyle = "#0a0b20";
@@ -257,7 +257,7 @@ export class PictureView {
     if (!box) return;
     const scale = canvas.width / whole.canvas.width;
     context.strokeStyle = "#ffffff";
-    context.lineWidth = 4;
+    context.lineWidth = 8;
     context.strokeRect(box.x * scale, box.y * scale, box.width * scale, box.height * scale);
   }
 }

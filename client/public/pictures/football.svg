@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
+  <title>Football</title>
+  <defs>
+    <radialGradient id="ball" cx=".36" cy=".3" r=".8"><stop stop-color="#fff"/><stop offset=".65" stop-color="#e3e8f5"/><stop offset="1" stop-color="#8d99bd"/></radialGradient>
+    <linearGradient id="grass" x2="0" y2="1"><stop stop-color="#3fbf5f"/><stop offset="1" stop-color="#14682f"/></linearGradient>
+    <clipPath id="round"><circle cx="600" cy="390" r="270"/></clipPath>
+  </defs>
+  <g><path fill="#1546a8" d="M0 0H171V800H0ZM343 0H514V800H343ZM686 0H857V800H686ZM1029 0H1200V800H1029Z"/><path fill="#b3123f" d="M171 0H343V800H171ZM514 0H686V800H514ZM857 0H1029V800H857Z"/></g>
+  <path fill="url(#grass)" d="M0 640Q300 600 600 625T1200 610V800H0Z"/>
+  <ellipse cx="610" cy="665" rx="260" ry="30" fill="#0b3d1c" opacity=".7"/>
+  <circle cx="600" cy="390" r="270" fill="url(#ball)"/>
+  <g clip-path="url(#round)">
+    <g fill="#f2b61b"><path d="M600 290L695 359L659 471H541L505 359Z"/><path d="M600 60L670 110L650 180H550L530 110Z"/><path d="M850 260L900 340L850 420L780 385L785 300Z"/><path d="M350 260L300 340L350 420L420 385L415 300Z"/><path d="M750 690L660 660L680 575L760 550L820 610Z"/><path d="M450 690L540 660L520 575L440 550L380 610Z"/></g>
+    <g fill="none" stroke="#27345c" stroke-width="9"><path d="M600 290V180M695 359L785 300M659 471L680 575M541 471L520 575M505 359L415 300M650 180L785 300M550 180L415 300M780 385L760 550M420 385L440 550M540 660H660"/></g>
+  </g>
+  <circle cx="600" cy="390" r="270" fill="none" stroke="#1b2547" stroke-width="10"/>
+</svg>

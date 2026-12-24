@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { addPlayer, createState } from "../shared/state.ts";
-import { clock, endMessage, lobbyHint } from "./texts.ts";
+import { clock, endMessage, lobbyHint, startLabel } from "./texts.ts";
 
 test("the lobby tells each player what to do next", () => {
   const state = createState();
@@ -29,4 +29,10 @@ test("the clock shows minutes and seconds, and 0:00 only when the time is over",
     "0:01",
     "0:00",
   ]);
+});
+
+test("the start button says when a picture goes on", () => {
+  const state = createState();
+  expect(startLabel(state, null)).toBe("Start");
+  expect(startLabel({ ...state, patches: 25, levels: 10 }, 3)).toBe("Continue with level 4 of 10");
 });

@@ -1,0 +1,11 @@
+:root {
+  color-scheme: dark;
+  font-family: system-ui, sans-serif;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: linear-gradient(#0a0b26, #1d1b4b);
+  color: #ffffff;
+}

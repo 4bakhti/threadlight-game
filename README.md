@@ -22,6 +22,7 @@ What you need to know:
 - **Big stars** appear with three or more players. Close a triangle of threads around one to paint four patches at once.
 - **Shadows** cut the thread and dim your light. When a light goes out, stay next to it for a moment to bring it back. When all lights are out, the level is over.
 - **Holes are fine.** After a lost level the host can try again, or move on and fill the holes later.
+- **Lost the connection?** Your light stays yours for 30 seconds, and a bot flies it until you are back. The page reconnects by itself, and reloading it works too.
 - At the end, everyone can download the picture. The host's browser remembers an unfinished one.
 
 The uploaded photo never leaves the host's browser. Only its coloured dots are sent.

@@ -1,7 +1,14 @@
 import { expect, test } from "vitest";
 import { GOAL, MAX_PLAYERS } from "./config.ts";
 import { DIFFICULTY } from "./difficulty.ts";
-import { addPlayer, createState, removePlayer, returnToLobby, startRound } from "./state.ts";
+import {
+  addPlayer,
+  createState,
+  findPlayer,
+  removePlayer,
+  returnToLobby,
+  startRound,
+} from "./state.ts";
 
 function crewOf(count: number) {
   const state = createState();
@@ -83,4 +90,13 @@ test("a bot never becomes the host, and stays a bot in the next round", () => {
   expect(state.players.map((player) => player.isBot)).toEqual([true, false]);
   removePlayer(state, "ada");
   expect(state.host).toBeNull();
+});
+
+test("a player who is away is still away when the next level starts", () => {
+  const state = crewOf(2);
+  findPlayer(state, "p1").away = true;
+  startRound(state, 1);
+  expect(state.players.map((player) => player.away)).toEqual([false, true]);
+  returnToLobby(state);
+  expect(state.players.map((player) => player.away)).toEqual([false, true]);
 });

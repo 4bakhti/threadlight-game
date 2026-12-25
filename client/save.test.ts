@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import type { Progress } from "../shared/progress.ts";
-import { forget, load, type Save, save } from "./save.ts";
+import { forget, keepSeat, load, type Save, save, takeSeat } from "./save.ts";
 
 /** A browser storage that keeps its items in a map. */
 function storage(): Storage {
@@ -52,4 +52,14 @@ test("the game goes on when the browser refuses to save", () => {
     },
   };
   expect(save(full, whale)).toBe(false);
+});
+
+test("a seat is remembered for one return to the same room", () => {
+  const tab = storage();
+  keepSeat(tab, "ABCD:secret");
+  expect(takeSeat(tab, "ABCD")).toBe("ABCD:secret");
+  expect(takeSeat(tab, "ABCD")).toBeNull();
+  keepSeat(tab, "ABCD:secret");
+  expect(takeSeat(tab, "WXYZ")).toBeNull();
+  expect(takeSeat(tab, "ABCD")).toBeNull();
 });

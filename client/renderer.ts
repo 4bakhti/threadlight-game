@@ -287,7 +287,8 @@ export class Renderer {
       context.stroke();
     }
 
-    const label = `${player.name}${mine ? " (you)" : player.isBot ? " (bot)" : ""}`;
+    const note = mine ? " (you)" : player.isBot ? " (bot)" : player.away ? " (away)" : "";
+    const label = `${player.name}${note}`;
     context.font = "600 15px system-ui, sans-serif";
     const width = context.measureText(label).width + 18;
     context.fillStyle = "rgb(11 18 32 / 80%)";

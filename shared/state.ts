@@ -16,6 +16,8 @@ export interface Player extends Vec {
   name: string;
   /** Steered by the server with the same inputs as a person. */
   isBot: boolean;
+  /** The connection was lost. A bot steers the light until the player returns. */
+  away: boolean;
   /** 0 to 3. Decides the colour and the starting place. */
   seat: number;
   vx: number;
@@ -137,11 +139,13 @@ function newPlayer({
   name,
   seat,
   isBot,
-}: Pick<Player, "id" | "name" | "seat" | "isBot">): Player {
+  away,
+}: Pick<Player, "id" | "name" | "seat" | "isBot" | "away">): Player {
   return {
     id,
     name,
     isBot,
+    away,
     seat,
     ...startingPlace(seat),
     vx: 0,
@@ -163,7 +167,7 @@ export function addPlayer(
   const taken = new Set(state.players.map((player) => player.seat));
   const seat = [...Array(MAX_PLAYERS).keys()].find((candidate) => !taken.has(candidate));
   if (seat === undefined) return null;
-  const player = newPlayer({ id, name, seat, isBot });
+  const player = newPlayer({ id, name, seat, isBot, away: false });
   state.players.push(player);
   state.players.sort((one, other) => one.seat - other.seat);
   // A bot cannot press Start, so only a person can be the host.
@@ -209,6 +213,11 @@ export function startRound(state: GameState, seed: number, level?: number): void
       .slice(index + 1)
       .map((other) => ({ a: one.id, b: other.id, connected: false, strain: 0, lock: 0 })),
   );
+}
+
+/** Whether the server steers this light, because it is a bot or because its player is away. */
+export function isBotSteered(player: Player): boolean {
+  return player.isBot || player.away;
 }
 
 export function findPlayer(state: GameState, id: string): Player {

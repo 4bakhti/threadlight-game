@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import { addPlayer, createState, type GameState } from "../shared/state.ts";
 import {
+  awayNotice,
   caption,
   clock,
   continueLabel,
@@ -86,4 +87,16 @@ test("the lobby says who is the host, who is a bot and who is me", () => {
     "Grace",
     "Nova (bot)",
   ]);
+});
+
+test("the crew hears who lost the connection, but not about themselves", () => {
+  const state = createState();
+  addPlayer(state, "a", "Ada");
+  const grace = addPlayer(state, "g", "Grace");
+  expect(awayNotice(state, "a")).toBe("");
+  Object.assign(grace ?? {}, { away: true });
+  expect(awayNotice(state, "a")).toMatch(/^Grace lost the connection. We keep/);
+  expect(awayNotice({ ...state, phase: "playing" }, "a")).toMatch(/A bot flies/);
+  expect(awayNotice(state, "g")).toBe("");
+  expect(state.players.map((player) => playerLabel(player, "a", "a"))[1]).toBe("Grace (away)");
 });

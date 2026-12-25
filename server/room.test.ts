@@ -1,8 +1,10 @@
 import { matchMaker } from "@colyseus/core";
+import type { Room as Client } from "@colyseus/sdk";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { MAX_PLAYERS } from "../shared/config.ts";
 import { MESSAGE, PICTURE, ROOM } from "../shared/messages.ts";
 import type { Picture } from "../shared/picture.ts";
+import type { GameState } from "../shared/state.ts";
 import type { CrewRoom } from "./room.ts";
 import { startTestServer, watch } from "./testing.ts";
 
@@ -263,4 +265,83 @@ test("a friend takes the seat of a bot when the crew is full", async () => {
   );
   expect(joined.players).toHaveLength(MAX_PLAYERS);
   expect(joined.players.filter((player) => player.isBot)).toHaveLength(MAX_PLAYERS - 2);
+});
+
+const playerIn = (state: GameState, id: string) => state.players.find((player) => player.id === id);
+
+/** Cuts the connection without saying goodbye, like a phone that loses its network. */
+function drop(client: Client, comesBackByItself: boolean) {
+  client.reconnection.enabled = comesBackByItself;
+  client.reconnection.minUptime = 0;
+  client.leave(false);
+}
+
+test("a dropped player gets the same light back, and the round goes on without them", async () => {
+  const { guest, room, seen } = await playingPair();
+  const id = guest.sessionId;
+  const light = playerIn(room.game, id);
+  drop(guest, false);
+  const away = await seen.until((state) => playerIn(state, id)?.away === true);
+  expect(away).toMatchObject({ phase: "playing" });
+  const later = await seen.until((state) => state.timeLeft < away.timeLeft - 1);
+  expect(later.phase).toBe("playing");
+  // A bot steers the light, so that the others still have a thread.
+  expect(playerIn(later, id)?.input).not.toEqual({ x: 0, y: 0 });
+
+  const back = await server.client().reconnect(guest.reconnectionToken);
+  expect(back.sessionId).toBe(id);
+  const seenByGuest = watch(back);
+  await seenByGuest.until((state) => playerIn(state, id)?.away === false);
+  expect(playerIn(room.game, id)).toBe(light);
+  expect(room.game.phase).toBe("playing");
+  back.send(MESSAGE.input, { x: 0, y: -1 });
+  await seenByGuest.until((state) => playerIn(state, id)?.input.y === -1);
+});
+
+test("a client that lost its connection comes back by itself", async () => {
+  const { guest, seen } = await playingPair();
+  const id = guest.sessionId;
+  const returned = new Promise<void>((resolve) => guest.onReconnect(resolve));
+  drop(guest, true);
+  await seen.until((state) => playerIn(state, id)?.away === true);
+  await returned;
+  const state = await seen.until((next) => playerIn(next, id)?.away === false);
+  expect(state).toMatchObject({ phase: "playing" });
+  expect(playerIn(state, id)?.input).toEqual({ x: 0, y: 0 });
+});
+
+test("the host stays the host after a lost connection", async () => {
+  const { host, guest, room } = await playingPair();
+  const seen = watch(guest);
+  drop(host, false);
+  await seen.until((state) => playerIn(state, host.sessionId)?.away === true);
+  await server.client().reconnect(host.reconnectionToken);
+  await seen.until((state) => playerIn(state, host.sessionId)?.away === false);
+  expect(room.game.host).toBe(host.sessionId);
+});
+
+test("a player who stays away too long loses the seat", async () => {
+  const { guest, room, seen } = await playingPair();
+  expect(room.returnWithin).toBe(30);
+  room.returnWithin = 0.3;
+  drop(guest, false);
+  await seen.until((state) => playerIn(state, guest.sessionId)?.away === true);
+  const lobby = await seen.until((state) => state.phase === "lobby");
+  expect(lobby.players).toHaveLength(1);
+  await expect(server.client().reconnect(guest.reconnectionToken)).rejects.toThrow();
+});
+
+test("nobody can take the seat of a player who is away", async () => {
+  const host = await server.client().create(ROOM, {});
+  const seen = watch(host);
+  const guests = [];
+  for (let count = 1; count < MAX_PLAYERS; count++)
+    guests.push(await server.client().joinById(host.roomId, {}));
+  const [first] = guests;
+  if (!first) throw new Error("There is no guest");
+  drop(first, false);
+  await seen.until((state) => playerIn(state, first.sessionId)?.away === true);
+  await expect(server.client().joinById(host.roomId, {})).rejects.toThrow();
+  const back = await server.client().reconnect(first.reconnectionToken);
+  expect(back.sessionId).toBe(first.sessionId);
 });

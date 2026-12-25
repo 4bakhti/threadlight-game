@@ -1,6 +1,6 @@
 import { ARENA, BOT, GLOW, LIGHT, SHADOW, THREAD } from "./config.ts";
 import { tuningOf } from "./difficulty.ts";
-import type { GameState, Player, Star, Vec } from "./state.ts";
+import { type GameState, isBotSteered, type Player, type Star, type Vec } from "./state.ts";
 
 /** Bots back away when a shadow is this close. */
 const FEAR = SHADOW.radius + 90;
@@ -59,8 +59,8 @@ function aroundBigStar(state: GameState, helper: number, helpers: number, partne
 /** Where a bot wants to be to hold a useful thread. */
 function goal(state: GameState, bot: Player): Vec {
   const lit = state.players.filter((player) => player.lit);
-  const people = lit.filter((player) => !player.isBot);
-  const bots = lit.filter((player) => player.isBot);
+  const people = lit.filter((player) => !isBotSteered(player));
+  const bots = lit.filter(isBotSteered);
   // Without a person the first bot leads, and the others follow it as they would follow a person.
   const leader = people.length === 0 ? bots[0] : undefined;
   const partners = leader ? [leader] : people;
@@ -108,7 +108,7 @@ function toRescue(state: GameState, bot: Player): Player | undefined {
   return state.players.find((player) => {
     if (player.lit) return false;
     const [closest] = state.players
-      .filter((other) => other.lit && other.isBot)
+      .filter((other) => other.lit && isBotSteered(other))
       .sort((one, other) => distance(one, player) - distance(other, player));
     return closest === bot;
   });

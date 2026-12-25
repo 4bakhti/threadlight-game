@@ -4,15 +4,22 @@ import { nextLevel } from "../shared/painting.ts";
 import type { Picture } from "../shared/picture.ts";
 import { progressOf } from "../shared/progress.ts";
 import type { GameState, Vec } from "../shared/state.ts";
-import { type Connection, cleanCode, connect, invitedTo, inviteLink } from "./connection.ts";
+import {
+  type Connection,
+  cleanCode,
+  connect,
+  type Entry,
+  invitedTo,
+  inviteLink,
+} from "./connection.ts";
 import { Controls } from "./controls.ts";
 import { element } from "./dom.ts";
 import { LevelEnd } from "./level-end.ts";
 import { Lobby } from "./lobby.ts";
 import { Renderer } from "./renderer.ts";
-import { forget, load, type Save, save } from "./save.ts";
+import { forget, keepSeat, load, type Save, save, takeSeat } from "./save.ts";
 import { showScreens } from "./screens.ts";
-import { caption, continueLabel } from "./texts.ts";
+import { awayNotice, caption, continueLabel } from "./texts.ts";
 
 const nameInput = element<HTMLInputElement>("name");
 const codeInput = element<HTMLInputElement>("code");
@@ -44,6 +51,12 @@ let currentPicture: Picture | null = null;
 let latest: GameState | null = null;
 let sent: Vec = { x: 0, y: 0 };
 
+function showNotice(text: string) {
+  const notice = element("notice");
+  // Screen readers would read the same text again.
+  if (notice.textContent !== text) notice.textContent = text;
+}
+
 function receive(state: GameState) {
   const isNewPhase = state.phase !== latest?.phase;
   // A new round starts with every light at rest, so a key that is already down is sent again.
@@ -52,6 +65,7 @@ function receive(state: GameState) {
   renderer.receive(state, performance.now() / 1000);
   if (!connection) return;
   showScreens(state);
+  showNotice(awayNotice(state, connection.me));
   lobby.show(state, connection.me);
   levelEnd.show(state, connection.me);
   if (isNewPhase && state.host === connection.me) remember(state);
@@ -88,21 +102,33 @@ function leaveToHome(message: string) {
   for (const id of ["lobby", "game", "end"]) element(id).hidden = true;
   element("home").hidden = false;
   errorText.textContent = message;
+  showNotice("");
   offerSave();
 }
 
-async function enter(code: string | null, saved: Save | null = null) {
+const listener = {
+  snapshot: receive,
+  picture: receivePicture,
+  drop: () => showNotice("The connection was lost. Getting you back…"),
+  back: () => {
+    // The light is at rest after a return, so a key that is still down is sent again.
+    sent = { x: 0, y: 0 };
+    showNotice("");
+  },
+};
+
+async function enter(entry: Entry, saved: Save | null = null) {
   errorText.textContent = "";
   for (const button of homeButtons) button.disabled = true;
   try {
-    connection = await connect(nameInput.value, code, receive, receivePicture);
+    connection = await connect(entry, listener);
     element("room-code").textContent = connection.code;
     history.replaceState(null, "", inviteLink(connection.code));
     connection.room.onLeave(() => leaveToHome("The connection was lost. Join again."));
     element("home").hidden = true;
     if (latest) receive(latest);
     if (saved) send(MESSAGE.resume, saved);
-    else if (!code) await lobby.useDefault();
+    else if ("code" in entry && !entry.code) await lobby.useDefault();
   } catch (error) {
     errorText.textContent = error instanceof Error ? error.message : String(error);
   } finally {
@@ -110,12 +136,14 @@ async function enter(code: string | null, saved: Save | null = null) {
   }
 }
 
-homeButtons[0].addEventListener("click", () => enter(null));
-homeButtons[2].addEventListener("click", () => enter(null, load(localStorage)));
+const create = (saved: Save | null = null) => enter({ name: nameInput.value, code: null }, saved);
+
+homeButtons[0].addEventListener("click", () => create());
+homeButtons[2].addEventListener("click", () => create(load(localStorage)));
 element("join-form").addEventListener("submit", (event) => {
   event.preventDefault();
   const code = cleanCode(codeInput.value);
-  if (code) enter(code);
+  if (code) enter({ name: nameInput.value, code });
   else errorText.textContent = "A room code has 4 letters.";
 });
 
@@ -162,5 +190,21 @@ function drawFrame(milliseconds: number) {
 }
 requestAnimationFrame(drawFrame);
 
-codeInput.value = invitedTo(location.search) ?? "";
+/**
+ * Keeps the seat only while the page is hidden or reloads. A copy of this tab does not find it, so a
+ * second player can still join from there.
+ */
+function rememberSeat() {
+  if (connection) keepSeat(sessionStorage, connection.room.reconnectionToken);
+}
+addEventListener("pagehide", rememberSeat);
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) rememberSeat();
+  else takeSeat(sessionStorage, null);
+});
+
+const invitedCode = invitedTo(location.search);
+codeInput.value = invitedCode ?? "";
+const seat = takeSeat(sessionStorage, invitedCode);
+if (seat) enter({ seat });
 offerSave();

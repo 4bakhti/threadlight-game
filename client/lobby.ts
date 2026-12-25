@@ -137,7 +137,7 @@ export class Lobby {
       state.players.find((player) => player.seat === seat),
     );
     const now = JSON.stringify([
-      seats.map((player) => player && [player.id, player.name]),
+      seats.map((player) => player && [player.id, player.name, player.away]),
       state.host,
     ]);
     if (now === this.drawnSeats) return;

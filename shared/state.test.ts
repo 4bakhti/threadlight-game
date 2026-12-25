@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { GOAL, MAX_PLAYERS, ROUND_SECONDS } from "./config.ts";
-import { addPlayer, createState, removePlayer, startRound } from "./state.ts";
+import { addPlayer, createState, removePlayer, returnToLobby, startRound } from "./state.ts";
 
 function crewOf(count: number) {
   const state = createState();
@@ -47,4 +47,27 @@ test("a player who leaves takes their threads along", () => {
   startRound(state, 1);
   removePlayer(state, "p0");
   expect(state.threads).toEqual([expect.objectContaining({ a: "p1", b: "p2" })]);
+});
+
+test("the first player is the host, and the role moves on when they leave", () => {
+  const state = crewOf(3);
+  expect(state.host).toBe("p0");
+  removePlayer(state, "p0");
+  expect(state.host).toBe("p1");
+  addPlayer(state, "new", "New");
+  startRound(state, 1);
+  expect(state.host).toBe("p1");
+});
+
+test("going back to the lobby keeps the crew in their seats and clears the round", () => {
+  const state = crewOf(3);
+  removePlayer(state, "p0");
+  startRound(state, 1);
+  Object.assign(state, { phase: "won", collected: 25 });
+  returnToLobby(state);
+  expect(state).toMatchObject({ phase: "lobby", collected: 0, stars: [], threads: [] });
+  expect(state.players.map(({ id, seat }) => [id, seat])).toEqual([
+    ["p1", 1],
+    ["p2", 2],
+  ]);
 });

@@ -51,8 +51,10 @@ async function playingPair() {
   const host = await server.client().create(ROOM, {});
   const guest = await server.client().joinById(host.roomId, {});
   const room = matchMaker.getLocalRoomById(host.roomId) as CrewRoom;
-  room.startRound();
-  return { host, guest, room, seen: watch(host) };
+  host.send(MESSAGE.start);
+  const seen = watch(host);
+  await seen.until((state) => state.phase === "playing");
+  return { host, guest, room, seen };
 }
 
 test("the server runs the round and moves a light by its input", async () => {
@@ -78,10 +80,52 @@ test("a client cannot change the state directly", async () => {
 });
 
 test("a client that sends a forged state is disconnected and changes nothing", async () => {
-  const { host, guest, room } = await playingPair();
+  const { host, room } = await playingPair();
   const left = new Promise((resolve) => host.onLeave(resolve));
   host.send("snapshot", { ...room.game, collected: 99 });
   await left;
-  const after = await watch(guest).until((state) => state.players.length === 1);
-  expect(after.collected).toBeLessThan(5);
+  await expect.poll(() => room.game.players.length).toBe(1);
+  expect(room.game.collected).toBeLessThan(5);
+});
+
+test("only the host can start, and not alone", async () => {
+  const host = await server.client().create(ROOM, {});
+  const room = matchMaker.getLocalRoomById(host.roomId) as CrewRoom;
+  const seen = watch(host);
+  host.send(MESSAGE.start);
+  const guest = await server.client().joinById(host.roomId, {});
+  guest.send(MESSAGE.start);
+  await seen.until((state) => state.players.length === 2);
+  await new Promise((resolve) => setTimeout(resolve, 100));
+  expect(room.game.phase).toBe("lobby");
+  host.send(MESSAGE.start);
+  await seen.until((state) => state.phase === "playing");
+});
+
+test("a crew can win, go back to the lobby and play again", async () => {
+  const { host, guest, room, seen } = await playingPair();
+  await expect(server.client().joinById(host.roomId, {})).rejects.toThrow();
+  room.game.collected = room.game.goal;
+  await seen.until((state) => state.phase === "won");
+  guest.send(MESSAGE.again);
+  const lobby = await seen.until((state) => state.phase === "lobby");
+  expect(lobby).toMatchObject({ collected: 0, host: host.sessionId });
+  await server.client().joinById(host.roomId, {});
+  host.send(MESSAGE.start);
+  const next = await seen.until((state) => state.phase === "playing");
+  expect(next.players).toHaveLength(3);
+});
+
+test("play again does nothing while a round is running", async () => {
+  const { guest, room, seen } = await playingPair();
+  guest.send(MESSAGE.again);
+  await seen.until((state) => state.timeLeft < 119.7);
+  expect(room.game.phase).toBe("playing");
+});
+
+test("the crew returns to the lobby when only one player is left", async () => {
+  const { guest, seen } = await playingPair();
+  await guest.leave();
+  const lobby = await seen.until((state) => state.phase === "lobby");
+  expect(lobby.players).toHaveLength(1);
 });

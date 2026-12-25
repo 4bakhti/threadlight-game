@@ -28,6 +28,21 @@
         <p id="room-code" class="code"></p>
         <button id="copy" type="button" class="quiet">Copy invite link</button>
         <ul id="crew"></ul>
+        <button id="start" type="button">Start</button>
+        <p id="lobby-hint" aria-live="polite"></p>
+      </section>
+
+      <section id="game" hidden>
+        <header class="hud">
+          <p>Stars <strong id="stars"></strong></p>
+          <label class="dawn">Dawn <progress id="dawn" max="1"></progress></label>
+        </header>
+      </section>
+
+      <section id="end" class="panel" hidden>
+        <h2 id="end-title">The round is over</h2>
+        <p id="end-text"></p>
+        <button id="again" type="button">Play again</button>
       </section>
     </main>
     <script type="module" src="./main.ts"></script>

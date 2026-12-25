@@ -6,19 +6,19 @@ Threadlight is a cooperative browser game for 2 to 4 players. Each player is a l
 
 ## Repository layout
 
-| Path                         | What it holds                                                                                                                |
-| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `shared/`                    | The game rules and tuning values. Pure TypeScript: no Colyseus, no DOM, no Node modules, no clock and no `Math.random()`     |
-| `shared/config.ts`           | Every tuning value, such as sizes, speeds and times                                                                          |
-| `server/`                    | The Colyseus server. It owns the game state and runs the rules from `shared/`                                                |
-| `client/`                    | The Vite browser client. It draws the state it receives and sends only input                                                 |
-| `scripts/`                   | The checks that `npm run check` and CI run besides the linter, the type checker and the tests                                |
-| `client/public/pictures/`    | Built-in pictures. Only add pictures that we made or that have a free licence, and credit the author                         |
-| `render.yaml`                | How Render hosts the game. It builds `dist/` and runs `npm start`, and checks `/health`                                      |
-| `evals/`                     | Tasks for an agent, each with a `task.md` and a `check.mjs` that decides whether the result is right                         |
-| `.claude/skills/`            | Workflows for agents: `start-issue`, `add-game-rule` and `open-pr`                                                           |
-| `.github/workflows/`         | `ci.yml` runs the checks, `security.yml` the audits and scans, `conventions.yml` checks names and links                      |
-| `.github/rulesets/main.json` | A copy of the rules that protect `main`. GitHub enforces its own copy, so change both together, and only when the human asks |
+| Path                         | What it holds                                                                                                                               |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `shared/`                    | The game rules and tuning values. Pure TypeScript: no Colyseus, no DOM, no Node modules, no clock and no `Math.random()`                    |
+| `shared/config.ts`           | Every tuning value, such as sizes, speeds and times                                                                                         |
+| `server/`                    | The Colyseus server. It owns the game state and runs the rules from `shared/`                                                               |
+| `client/`                    | The Vite browser client. It draws the state it receives and sends only input                                                                |
+| `scripts/`                   | The checks that `npm run check` and CI run besides the linter, the type checker and the tests, and the hooks for agents in `scripts/hooks/` |
+| `client/public/pictures/`    | Built-in pictures. Only add pictures that we made or that have a free licence, and credit the author                                        |
+| `render.yaml`                | How Render hosts the game. It builds `dist/` and runs `npm start`, and checks `/health`                                                     |
+| `evals/`                     | Tasks for an agent, each with a `task.md` and a `check.mjs` that decides whether the result is right                                        |
+| `.claude/skills/`            | Workflows for agents: `start-issue`, `add-game-rule` and `open-pr`                                                                          |
+| `.github/workflows/`         | `ci.yml` runs the checks, `security.yml` the audits and scans, `conventions.yml` checks names and links                                     |
+| `.github/rulesets/main.json` | A copy of the rules that protect `main`. GitHub enforces its own copy, so change both together, and only when the human asks                |
 
 Tests sit next to the file they test: `shared/config.ts` has `shared/config.test.ts`.
 
@@ -58,6 +58,10 @@ Use the Node version in `.nvmrc`. Run `npm install` once.
 Agents move an issue at most to QA. An agent never sets Accepted or Done, not even when asked to hurry. A pull request is merged only when its issue is Accepted and the checks are green. Merge with a merge commit, starting with the oldest pull request.
 
 `main` is protected for everyone, the owner included: changes arrive only through pull requests, and `check`, `security` and `codeql` must pass.
+
+### Files that agents do not change
+
+A hook in `.claude/settings.json` refuses edits to the files that judge an agent's work: the workflows, the rulesets, the hooks, `scripts/`, `evals/` and the settings of the linter, the type checker and the tests. The list is in `scripts/hooks/protected.ts`. When one of them is wrong, tell the human what should change and why. The human edits it, or starts the agent with `THREADLIGHT_EDIT_CHECKS=1` for an issue about the harness.
 
 ## Definition of done
 

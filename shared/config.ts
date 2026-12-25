@@ -10,7 +10,7 @@ export const MAX_PLAYERS = 4;
 export const ROUND_SECONDS = 120;
 
 /** Stars the crew needs, by number of players. */
-export const GOAL: Record<number, number> = { 2: 20, 3: 30, 4: 40 };
+export const GOAL: Record<number, number> = { 2: 25, 3: 35, 4: 45 };
 
 export const LIGHT = {
   radius: 17,
@@ -41,7 +41,7 @@ export const SHADOW = {
   every: 20,
   life: 13,
   /** Brightness a light loses per second of contact. */
-  dims: 0.7,
+  dims: 0.5,
   /** Seconds before a cut thread can connect again. */
   lock: 1.5,
 };

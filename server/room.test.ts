@@ -1,7 +1,8 @@
 import { matchMaker } from "@colyseus/core";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { MAX_PLAYERS } from "../shared/config.ts";
-import { MESSAGE, ROOM } from "../shared/messages.ts";
+import { MESSAGE, PICTURE, ROOM } from "../shared/messages.ts";
+import type { Picture } from "../shared/picture.ts";
 import type { CrewRoom } from "./room.ts";
 import { startTestServer, watch } from "./testing.ts";
 
@@ -103,11 +104,11 @@ test("only the host can start, and not alone", async () => {
 });
 
 test("a crew can win, go back to the lobby and play again", async () => {
-  const { host, guest, room, seen } = await playingPair();
+  const { host, room, seen } = await playingPair();
   await expect(server.client().joinById(host.roomId, {})).rejects.toThrow();
   room.game.collected = room.game.goal;
   await seen.until((state) => state.phase === "won");
-  guest.send(MESSAGE.again);
+  host.send(MESSAGE.again);
   const lobby = await seen.until((state) => state.phase === "lobby");
   expect(lobby).toMatchObject({ collected: 0, host: host.sessionId });
   await server.client().joinById(host.roomId, {});
@@ -117,9 +118,9 @@ test("a crew can win, go back to the lobby and play again", async () => {
 });
 
 test("play again does nothing while a round is running", async () => {
-  const { guest, room, seen } = await playingPair();
-  guest.send(MESSAGE.again);
-  await seen.until((state) => state.timeLeft < 119.7);
+  const { host, room, seen } = await playingPair();
+  host.send(MESSAGE.again);
+  await seen.until((state) => state.timeLeft < state.seconds - 0.3);
   expect(room.game.phase).toBe("playing");
 });
 
@@ -128,4 +129,70 @@ test("the crew returns to the lobby when only one player is left", async () => {
   await guest.leave();
   const lobby = await seen.until((state) => state.phase === "lobby");
   expect(lobby.players).toHaveLength(1);
+});
+
+const picture: Picture = { title: "Test", cols: 200, rows: 200, colors: "AbC+".repeat(40_000) };
+
+test("everyone gets the host's picture, also a friend who joins later", async () => {
+  const host = await server.client().create(ROOM, {});
+  const early = await server.client().joinById(host.roomId, {});
+  const received = new Promise<Picture>((resolve) => early.onMessage(PICTURE, resolve));
+  watch(host);
+  watch(early);
+  host.send(MESSAGE.picture, picture);
+  expect(await received).toEqual(picture);
+  const late = await server.client().joinById(host.roomId, {});
+  const receivedLate = new Promise<Picture>((resolve) => late.onMessage(PICTURE, resolve));
+  watch(late);
+  expect(await receivedLate).toEqual(picture);
+});
+
+test("only the host chooses, and only valid choices count", async () => {
+  const host = await server.client().create(ROOM, {});
+  const guest = await server.client().joinById(host.roomId, {});
+  const seen = watch(host);
+  guest.send(MESSAGE.setup, { difficulty: "easy", levels: 20 });
+  guest.send(MESSAGE.picture, picture);
+  await seen.until((state) => state.players.length === 2);
+  host.send(MESSAGE.picture, { ...picture, cols: 9999 });
+  host.send(MESSAGE.setup, { levels: 7 });
+  host.send(MESSAGE.setup, { difficulty: "hard", levels: 10 });
+  const state = await seen.until((next) => next.difficulty !== "medium");
+  expect(state).toMatchObject({ difficulty: "hard", levels: 10 });
+  const room = matchMaker.getLocalRoomById(host.roomId) as unknown as { picture: Picture | null };
+  expect(room.picture).toBeNull();
+});
+
+test("the host moves on with holes, and later goes back to fill them", async () => {
+  const { host, guest, room, seen } = await playingPair();
+  room.game.timeLeft = 0.01;
+  await seen.until((state) => state.phase === "lost");
+  guest.send(MESSAGE.play, { level: 1 });
+  host.send(MESSAGE.play, { level: 3 });
+  host.send(MESSAGE.play, { level: 1 });
+  const second = await seen.until((state) => state.phase === "playing");
+  expect(second.level).toBe(1);
+  room.game.timeLeft = 0.01;
+  await seen.until((state) => state.phase === "lost");
+  const friend = await server.client().joinById(host.roomId, {});
+  watch(friend);
+  host.send(MESSAGE.play, { level: 0 });
+  const back = await seen.until((state) => state.phase === "playing");
+  expect(back).toMatchObject({ level: 0, reached: 2 });
+  expect(back.players).toHaveLength(3);
+});
+
+test("a crew that loses a player goes on with the same picture", async () => {
+  const { host, guest, room, seen } = await playingPair();
+  room.game.timeLeft = 0.01;
+  await seen.until((state) => state.phase === "lost");
+  host.send(MESSAGE.play, { level: 1 });
+  await seen.until((state) => state.phase === "playing");
+  await guest.leave();
+  const lobby = await seen.until((state) => state.phase === "lobby");
+  expect(lobby.reached).toBe(1);
+  await server.client().joinById(host.roomId, {});
+  host.send(MESSAGE.start);
+  const next = await seen.until((state) => state.phase === "playing");
+  expect(next.level).toBe(1);
 });

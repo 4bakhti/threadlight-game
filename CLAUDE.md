@@ -63,6 +63,8 @@ Agents move an issue at most to QA, and `scripts/move-issue.ts` refuses everythi
 
 A hook in `.claude/settings.json` refuses edits to the files that judge an agent's work: the workflows, the rulesets, the hooks, `scripts/`, `evals/` and the settings of the linter, the type checker and the tests. The list is in `scripts/hooks/protected.ts`. When one of them is wrong, tell the human what should change and why. The human edits it, or starts the agent with `THREADLIGHT_EDIT_CHECKS=1` for an issue about the harness.
 
+The same hook refuses the first edit in a session that changes what a committed test expects. It asks to look for the cause in the code. When the issue really asks for new behaviour, make the same edit again and say so in the pull request.
+
 ## Definition of done
 
 - Every point in the issue's "Done when" list is true, and you checked it yourself

@@ -159,7 +159,6 @@ button:disabled,
   height: 100%;
 }
 
-/* At the bottom, so the finished constellation stays in view. */
 #preview {
   position: absolute;
   top: 88px;
@@ -171,14 +170,31 @@ button:disabled,
 }
 
 #end {
+  /* At the bottom, so that the picture stays in view. */
   align-self: end;
+  width: min(860px, 100%);
+  gap: 10px;
+  padding: 18px 24px;
   z-index: 1;
+}
+
+#end h2 {
+  font-size: 1.75rem;
+}
+
+#map {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .hud {
   position: absolute;
   inset: 12px 12px auto;
-  display: flex;
   align-items: center;
   gap: 32px;
   max-width: 900px;
@@ -196,6 +212,10 @@ figcaption strong {
   color: var(--gold);
   font-size: 1.25rem;
   font-variant-numeric: tabular-nums;
+}
+
+.hud:not([hidden]) {
+  display: flex;
 }
 
 .hud .timer {
@@ -280,10 +300,13 @@ figure canvas {
 }
 
 .row {
-  display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 8px;
+}
+
+.row:not([hidden]) {
+  display: flex;
 }
 
 .button:focus-within {
@@ -337,4 +360,32 @@ figure canvas {
   margin: 0;
   opacity: 0;
   cursor: inherit;
+}
+
+#map button {
+  display: grid;
+  gap: 0;
+  min-width: 56px;
+  min-height: 44px;
+  padding: 4px 8px;
+  line-height: 1.2;
+  background: #22304a;
+  color: #ffffff;
+}
+
+#map button.full {
+  background: var(--green);
+  color: #0b1220;
+  opacity: 1;
+}
+
+#map button.holes {
+  background: var(--gold);
+  color: #0b1220;
+  opacity: 1;
+}
+
+#map small {
+  font-weight: 400;
+  white-space: nowrap;
 }

@@ -20,16 +20,42 @@ export function clock(seconds: number): string {
   return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`;
 }
 
-export function endMessage(state: GameState): { title: string; text: string } {
-  if (state.phase === "won") {
-    const left = Math.round(state.timeLeft);
+/** Describes a level of the map for screen readers and as a tooltip. */
+export function levelLabel(index: number, reached: number, holes: number): string {
+  const name = `Level ${index + 1}`;
+  if (index >= reached) return `${name}, not played yet`;
+  return holes > 0 ? `${name}, ${holes} patches missing` : `${name}, complete`;
+}
+
+function hostChooses(state: GameState, me: string): string {
+  if (state.host === me)
+    return state.players.length < MIN_PLAYERS ? " Invite a friend to go on." : "";
+  const host = state.players.find((player) => player.id === state.host);
+  return ` ${host?.name ?? "The host"} chooses what is next.`;
+}
+
+export function endMessage(state: GameState, me: string): { title: string; text: string } {
+  const level = `Level ${state.level + 1}`;
+  const next = hostChooses(state, me);
+  if (state.phase === "finished") {
+    const names = state.players.map((player) => player.name);
+    const crew = new Intl.ListFormat("en").format(names);
+    const isWhole = !state.painted.join("").includes("0");
     return {
-      title: "Constellation complete!",
-      text: `Your crew did it with ${left} ${left === 1 ? "second" : "seconds"} left.`,
+      title: isWhole ? "Your picture is complete!" : "Your picture, with a few holes",
+      text: `Painted by ${crew}.${isWhole ? "" : " You can still go back and fill the holes."}`,
     };
   }
-  const caught = `You caught ${state.collected} of ${state.goal} stars together.`;
+  if (state.phase === "won") {
+    const left = Math.round(state.timeLeft);
+    const seconds = `${left} ${left === 1 ? "second" : "seconds"}`;
+    return {
+      title: `${level} is complete!`,
+      text: `Your crew did it with ${seconds} left.${next}`,
+    };
+  }
+  const caught = `You painted ${state.collected} of ${state.goal} patches.`;
   return state.lostBecause === "dark"
-    ? { title: "All lights are out", text: `${caught} Stay away from the shadows next time.` }
-    : { title: "Dawn has come", text: `${caught} Try to stay closer to each other.` };
+    ? { title: "All lights are out", text: `${level}: ${caught}${next}` }
+    : { title: "Dawn has come", text: `${level}: ${caught}${next}` };
 }

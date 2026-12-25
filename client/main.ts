@@ -5,6 +5,7 @@ import type { GameState, Vec } from "../shared/state.ts";
 import { type Connection, cleanCode, connect, invitedTo, inviteLink } from "./connection.ts";
 import { Controls } from "./controls.ts";
 import { element } from "./dom.ts";
+import { LevelEnd } from "./level-end.ts";
 import { Lobby } from "./lobby.ts";
 import { Renderer } from "./renderer.ts";
 import { showScreens } from "./screens.ts";
@@ -21,7 +22,9 @@ let connection: Connection | null = null;
 
 const renderer = new Renderer(element<HTMLCanvasElement>("sky"));
 const controls = new Controls(element("game"));
-const lobby = new Lobby((type, message) => connection?.room.send(type, message));
+const send = (type: string, message?: unknown) => connection?.room.send(type, message);
+const lobby = new Lobby(send);
+const levelEnd = new LevelEnd(send);
 let latest: GameState | null = null;
 let sent: Vec = { x: 0, y: 0 };
 
@@ -33,6 +36,7 @@ function receive(state: GameState) {
   if (!connection) return;
   showScreens(state);
   lobby.show(state, connection.me);
+  levelEnd.show(state, connection.me);
 }
 
 function receivePicture(picture: Picture) {
@@ -75,8 +79,6 @@ element("join-form").addEventListener("submit", (event) => {
   if (code) enter(code);
   else errorText.textContent = "A room code has 4 letters.";
 });
-
-element("again").addEventListener("click", () => connection?.room.send(MESSAGE.again));
 
 element("copy").addEventListener("click", async (event) => {
   if (!connection) return;

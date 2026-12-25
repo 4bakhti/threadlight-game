@@ -13,12 +13,14 @@ import {
   inviteLink,
 } from "./connection.ts";
 import { Controls } from "./controls.ts";
+import { cuesFor } from "./cues.ts";
 import { element } from "./dom.ts";
 import { LevelEnd } from "./level-end.ts";
 import { Lobby } from "./lobby.ts";
 import { Renderer } from "./renderer.ts";
-import { forget, keepSeat, load, type Save, save, takeSeat } from "./save.ts";
+import { forget, isMuted, keepSeat, load, type Save, save, setMuted, takeSeat } from "./save.ts";
 import { showScreens } from "./screens.ts";
+import { Sound } from "./sound.ts";
 import { awayNotice, caption, continueLabel } from "./texts.ts";
 
 const nameInput = element<HTMLInputElement>("name");
@@ -34,6 +36,7 @@ let connection: Connection | null = null;
 
 const renderer = new Renderer(element<HTMLCanvasElement>("sky"));
 const controls = new Controls(element("game"));
+const sound = new Sound(isMuted(localStorage));
 const send = (type: string, message?: unknown) => connection?.room.send(type, message);
 const lobby = new Lobby(send);
 const levelEnd = new LevelEnd(send, async (state) => {
@@ -61,6 +64,7 @@ function receive(state: GameState) {
   const isNewPhase = state.phase !== latest?.phase;
   // A new round starts with every light at rest, so a key that is already down is sent again.
   if (isNewPhase) sent = { x: 0, y: 0 };
+  sound.play(cuesFor(state, latest));
   latest = state;
   renderer.receive(state, performance.now() / 1000);
   if (!connection) return;
@@ -159,6 +163,23 @@ element("copy").addEventListener("click", async (event) => {
   setTimeout(() => {
     button.textContent = "Copy invite link";
   }, 2000);
+});
+
+const soundButton = element("sound");
+soundButton.ariaPressed = String(!sound.muted);
+
+function toggleSound() {
+  sound.mute(!sound.muted);
+  setMuted(localStorage, sound.muted);
+  soundButton.ariaPressed = String(!sound.muted);
+}
+soundButton.addEventListener("click", toggleSound);
+// Without this the light would fly to the button.
+soundButton.addEventListener("pointerdown", (event) => event.stopPropagation());
+addEventListener("keydown", (event) => {
+  if (event.code !== "KeyM" || event.repeat || event.target instanceof HTMLInputElement) return;
+  if (event.ctrlKey || event.metaKey || event.altKey) return;
+  toggleSound();
 });
 
 /** Tells the server where this player wants to go, when that changed. */

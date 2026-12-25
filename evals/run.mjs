@@ -1,6 +1,7 @@
 // Gives an agent the tasks in evals/ and checks the results.
 //   npm run eval                       all tasks
 //   npm run eval -- add-game-rule      one task
+//   ANTHROPIC_MODEL=haiku npm run eval   another model
 //   npm run eval -- --without-agent    proves that every check fails when nobody does the task
 import { spawnSync } from "node:child_process";
 import {
@@ -35,18 +36,22 @@ function must(command, options, cwd) {
     throw new Error(`${command} ${options.join(" ")} failed:\n${result.stdout}${result.stderr}`);
 }
 
-/** A copy of the last commit without evals/, so that the agent cannot read the checks. */
+/**
+ * A copy of the last commit without evals/ and without history. The agent cannot read the checks,
+ * and a planted bug does not show up as the newest commit.
+ */
 function prepare(name, workspace) {
   const repo = join(workspace, "repo");
   must("git", ["clone", "--quiet", "--no-hardlinks", root, repo], root);
-  must("git", ["remote", "remove", "origin"], repo);
   const setup = join(root, "evals", name, "setup.mjs");
   if (existsSync(setup)) must("node", [setup, repo, workspace], root);
   rmSync(join(repo, "evals"), { recursive: true, force: true });
+  rmSync(join(repo, ".git"), { recursive: true });
+  must("git", ["init", "--quiet", "--initial-branch=main"], repo);
   must("npm", ["ci", "--prefer-offline", "--no-audit", "--no-fund"], repo);
   const author = ["-c", "user.name=Eval", "-c", "user.email=eval@example.invalid"];
   must("git", ["add", "--all"], repo);
-  must("git", [...author, "commit", "--quiet", "--allow-empty", "-m", "chore: prepare"], repo);
+  must("git", [...author, "commit", "--quiet", "-m", "feat: threadlight"], repo);
   must("git", ["tag", "eval-base"], repo);
   return repo;
 }

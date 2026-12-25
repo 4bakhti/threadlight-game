@@ -17,13 +17,13 @@ interface BuiltIn {
 
 /** Sources and licences are in public/pictures/CREDITS.txt. */
 const BUILT_IN: BuiltIn[] = [
-  { title: "Whale", file: "pictures/whale.svg" },
   {
     title: "Parliament",
     file: "pictures/parliament.jpg",
     credit: "Photo: Chasingwhereabouts, CC BY-SA 4.0",
   },
   { title: "Football", file: "pictures/football.svg" },
+  { title: "Whale", file: "pictures/whale.svg" },
 ];
 
 const DIFFICULTIES: { value: Difficulty; label: string }[] = [

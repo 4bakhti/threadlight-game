@@ -16,6 +16,7 @@ Threadlight is a cooperative browser game for 2 to 4 players. Each player is a l
 | `client/public/pictures/`    | Built-in pictures. Only add pictures that we made or that have a free licence, and credit the author                                        |
 | `render.yaml`                | How Render hosts the game. It builds `dist/` and runs `npm start`, and checks `/health`                                                     |
 | `evals/`                     | Tasks for an agent, each with a `task.md` and a `check.mjs` that decides whether the result is right                                        |
+| `HARNESS.md`                 | What each part of the harness does, what it caught, and the results of the evals                                                            |
 | `.claude/skills/`            | Workflows for agents: `start-issue`, `add-game-rule` and `open-pr`                                                                          |
 | `.github/workflows/`         | `ci.yml` runs the checks, `security.yml` the audits and scans, `conventions.yml` checks names and links                                     |
 | `.github/rulesets/main.json` | A copy of the rules that protect `main`. GitHub enforces its own copy, so change both together, and only when the human asks                |

@@ -33,3 +33,24 @@ export const STAR = {
   /** Stars appear at least this far from the sides. */
   margin: 120,
 };
+
+export const SHADOW = {
+  radius: 40,
+  speed: 135,
+  firstAfter: 20,
+  every: 20,
+  life: 13,
+  /** Brightness a light loses per second of contact. */
+  dims: 0.7,
+  /** Seconds before a cut thread can connect again. */
+  lock: 1.5,
+};
+
+export const GLOW = {
+  /** Brightness a lit light gains back per second when no shadow touches it. */
+  recovers: 0.12,
+  /** A teammate this close relights a light that is out. */
+  reviveDistance: 90,
+  reviveSeconds: 1.5,
+  afterRevive: 0.6,
+};

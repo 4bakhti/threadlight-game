@@ -1,4 +1,4 @@
-import { ARENA, GOAL, MAX_PLAYERS, ROUND_SECONDS, STAR } from "./config.ts";
+import { ARENA, GOAL, MAX_PLAYERS, ROUND_SECONDS, SHADOW, STAR } from "./config.ts";
 
 export type Phase = "lobby" | "playing" | "won" | "lost";
 
@@ -136,6 +136,7 @@ export function startRound(state: GameState, seed: number): void {
     goal: GOAL[crew.length] ?? GOAL[MAX_PLAYERS],
     random: seed >>> 0,
     bigStarIn: STAR.big.every,
+    shadowIn: SHADOW.firstAfter,
   });
   for (const { id, name } of crew) addPlayer(state, id, name);
   state.threads = state.players.flatMap((one, index) =>

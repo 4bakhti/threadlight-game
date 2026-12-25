@@ -31,12 +31,22 @@ export function updateStars(state: GameState, dt: number): void {
     state.smallStarIn = pause(state, "small");
   }
 
+  // Trapping a big star takes three lights, so smaller crews never see one.
+  if (state.players.length >= 3) {
+    state.bigStarIn -= dt;
+    if (state.bigStarIn <= 0) {
+      dropStar(state, "big");
+      state.bigStarIn = pause(state, "big");
+    }
+  }
+
   for (const star of state.stars) {
     star.px = star.x;
     star.py = star.y;
     star.x += star.vx * dt;
     star.y += star.vy * dt;
-    if (star.x < STAR.small.radius || star.x > ARENA.width - STAR.small.radius) star.vx *= -1;
+    if (star.x < STAR[star.kind].radius) star.vx = Math.abs(star.vx);
+    if (star.x > ARENA.width - STAR[star.kind].radius) star.vx = -Math.abs(star.vx);
   }
 
   state.stars = state.stars.filter((star) => {

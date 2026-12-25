@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { catchStars } from "./catching.ts";
+import { catchStars, closedTriangles } from "./catching.ts";
 import { STAR, TICK_SECONDS } from "./config.ts";
 import type { Star } from "./state.ts";
 import { step } from "./step.ts";
@@ -68,4 +68,43 @@ test("two lights that touch have no open thread between them", () => {
   state.stars = [starAt(left.x + 10, left.y)];
   catchStars(state);
   expect(state.collected).toBe(0);
+});
+
+const top = { x: 550, y: 200 };
+
+/** Three lights in a closed triangle, and a big star. */
+function triangleAnd(star: Star) {
+  const state = roundWith([left, right, top]);
+  for (const thread of state.threads) thread.connected = true;
+  state.stars = [{ ...star, kind: "big" }];
+  return state;
+}
+
+test("a big star inside a closed triangle is trapped and is worth more", () => {
+  const state = triangleAnd(starAt(550, 330));
+  catchStars(state);
+  expect(state.collected).toBe(STAR.big.worth);
+  expect(state.events).toEqual([{ kind: "trap", x: 550, y: 330 }]);
+});
+
+test("a big star outside the triangle, or only on a thread, is not trapped", () => {
+  for (const star of [starAt(300, 330), starAt(550, 400), starAt(550, 401)]) {
+    const state = triangleAnd(star);
+    catchStars(state);
+    expect(state.collected).toBe(0);
+  }
+});
+
+test("one broken thread opens the triangle", () => {
+  const state = triangleAnd(starAt(550, 330));
+  const [thread] = state.threads;
+  if (thread) thread.connected = false;
+  catchStars(state);
+  expect(state.collected).toBe(0);
+});
+
+test("four connected lights make four triangles", () => {
+  const state = roundWith([left, right, top, { x: 550, y: 500 }]);
+  for (const thread of state.threads) thread.connected = true;
+  expect(closedTriangles(state)).toHaveLength(4);
 });

@@ -5,6 +5,11 @@
   --muted: #a9b8ce;
   --gold: #ffe08a;
   --green: #5fe0a8;
+  /* The page reaches the edges of the screen. A camera or a rounded corner needs this much room. */
+  --top: env(safe-area-inset-top, 0px);
+  --right: env(safe-area-inset-right, 0px);
+  --bottom: env(safe-area-inset-bottom, 0px);
+  --left: env(safe-area-inset-left, 0px);
 }
 
 * {
@@ -14,7 +19,7 @@
 body {
   margin: 0;
   min-height: 100dvh;
-  background: linear-gradient(#0a0b26, #1d1b4b) fixed;
+  background: #0a0b26 linear-gradient(#0a0b26, #1d1b4b) fixed;
   color: #ffffff;
   line-height: 1.5;
 }
@@ -23,7 +28,8 @@ main {
   min-height: 100dvh;
   display: grid;
   place-items: center;
-  padding: 16px;
+  padding: calc(16px + var(--top)) calc(16px + var(--right)) calc(16px + var(--bottom))
+    calc(16px + var(--left));
 }
 
 h1,
@@ -184,8 +190,8 @@ button:disabled,
 
 #preview {
   position: absolute;
-  top: 88px;
-  right: 12px;
+  top: calc(88px + var(--top));
+  right: calc(12px + var(--right));
   width: min(200px, 24vw);
   height: auto;
   border-radius: 10px;
@@ -194,8 +200,8 @@ button:disabled,
 
 #audio {
   position: absolute;
-  top: 88px;
-  left: 12px;
+  top: calc(88px + var(--top));
+  left: calc(12px + var(--left));
   display: flex;
   gap: 8px;
 }
@@ -249,7 +255,7 @@ button:disabled,
 
 .hud {
   position: absolute;
-  inset: 12px 12px auto;
+  inset: calc(12px + var(--top)) calc(12px + var(--right)) auto calc(12px + var(--left));
   align-items: center;
   gap: 32px;
   max-width: 900px;
@@ -270,7 +276,7 @@ figcaption strong {
 /* Above every screen, but never in the way of a finger that steers a light. */
 .notice {
   position: fixed;
-  inset: auto 12px 16px;
+  inset: auto 12px calc(16px + var(--bottom));
   width: fit-content;
   margin: 0 auto;
   padding: 10px 20px;
@@ -526,15 +532,15 @@ figure canvas {
   }
 
   #audio {
-    top: 124px;
+    top: calc(124px + var(--top));
   }
 
   #preview {
-    top: 124px;
+    top: calc(124px + var(--top));
     width: auto;
     max-width: min(200px, 40vw);
     /* Ends above the field, which is 16:9 and in the middle of the screen. */
-    max-height: calc(50% - 28.125vw - 132px);
+    max-height: calc(50% - 28.125vw - 132px - var(--top));
   }
 }
 
@@ -549,7 +555,7 @@ figure canvas {
     gap: 20px;
     max-width: none;
     height: var(--bar);
-    padding: 0 16px;
+    padding: 0 calc(16px + var(--right)) 0 calc(16px + var(--left));
     border-radius: 0;
     white-space: nowrap;
   }
@@ -565,16 +571,67 @@ figure canvas {
 
   #audio {
     top: calc(var(--bar) + 8px);
-    left: 8px;
+    left: calc(8px + var(--left));
     flex-direction: column;
   }
 
   #preview {
     top: calc(var(--bar) + 8px);
-    right: 8px;
+    right: calc(8px + var(--right));
     width: auto;
-    /* Fits beside the field, which is 16:9 and in the middle of the screen. */
-    max-width: calc((100vw - (100dvh - var(--bar)) * 16 / 9) / 2 - 16px);
+    /* Fits beside the field, which is 16:9 and in the middle of the screen. Next to a camera it may
+       reach over the corner of the field, where no star falls. */
+    max-width: max(88px, calc((100vw - (100dvh - var(--bar)) * 16 / 9) / 2 - 16px - var(--right)));
     max-height: calc(100% - var(--bar) - 16px);
+  }
+}
+
+/*
+ * Very wide and low, such as an iPhone on its side with the bars of the browser. Here the height is
+ * precious and both sides are empty, so everything stands beside the field.
+ */
+@media (max-height: 300px) and (min-aspect-ratio: 27 / 10) {
+  #game {
+    /* From the edge of the screen to the field, which is 16:9 and in the middle. */
+    --beside: calc((100vw - 100dvh * 16 / 9) / 2);
+  }
+
+  .hud {
+    inset: 8px auto auto calc(8px + var(--left));
+    width: calc(var(--beside) - var(--left) - 16px);
+    height: auto;
+    padding: 0;
+    gap: 2px;
+    background: none;
+    font-size: 0.8rem;
+    line-height: 1.4;
+  }
+
+  .hud:not([hidden]) {
+    display: grid;
+  }
+
+  .hud strong,
+  .hud .timer {
+    font-size: 1rem;
+  }
+
+  .dawn {
+    gap: 6px;
+  }
+
+  #game:has(.hud:not([hidden])) #sky {
+    height: 100%;
+    margin-top: 0;
+  }
+
+  #audio {
+    inset: auto auto calc(8px + var(--bottom)) calc(8px + var(--left));
+    flex-direction: row;
+  }
+
+  #preview {
+    top: 8px;
+    max-width: calc(var(--beside) - var(--right) - 16px);
   }
 }

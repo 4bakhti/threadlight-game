@@ -36,6 +36,10 @@ The uploaded photo never leaves the host's browser. Only its coloured dots are s
 | **M** or the speaker    | All sound on or off                      |
 | **N** or the note       | Only the music on or off                 |
 
+### On a phone
+
+Turn the phone sideways for a bigger field. It is even bigger without the bars of the browser: open the page in Safari or Chrome, choose **Share** or the menu, then **Add to Home Screen**, and start the game from there.
+
 ## Bots
 
 Bots fill empty seats, so you can play alone or with a small crew.

@@ -12,11 +12,22 @@ export class LevelEnd {
   private drawn = "";
   private state: GameState | null = null;
 
-  constructor(private readonly send: Send) {
+  constructor(
+    private readonly send: Send,
+    download: (state: GameState) => Promise<void>,
+  ) {
     const play = (level: number | undefined) => this.send(MESSAGE.play, { level });
     element("next").addEventListener("click", () => play(this.state?.reached));
     element("retry").addEventListener("click", () => play(this.state?.level));
     element("finish").addEventListener("click", () => this.send(MESSAGE.finish));
+    element("download").addEventListener("click", async () => {
+      if (!this.state) return;
+      try {
+        await download(this.state);
+      } catch (error) {
+        element("end-text").textContent = error instanceof Error ? error.message : String(error);
+      }
+    });
     element("again").addEventListener("click", () => this.send(MESSAGE.again));
   }
 
@@ -44,6 +55,7 @@ export class LevelEnd {
       holes > 0 ? "Move on with holes" : `Play level ${reached + 1}`;
     this.button("retry", isHost && holes > 0 && phase !== "finished", canStart);
     this.button("finish", isHost && reached >= levels && phase !== "finished", true);
+    this.button("download", phase === "finished", true);
     this.button("again", isHost, true).textContent =
       phase === "finished" ? "New picture" : "Back to the lobby";
 

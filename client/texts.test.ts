@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { addPlayer, createState, type GameState } from "../shared/state.ts";
-import { clock, endMessage, levelLabel, lobbyHint, startLabel } from "./texts.ts";
+import { caption, clock, endMessage, levelLabel, lobbyHint, startLabel } from "./texts.ts";
 
 test("the lobby tells each player what to do next", () => {
   const state = createState();
@@ -35,6 +35,7 @@ test("the finished picture names the crew and admits its holes", () => {
     text: "Painted by Ada and Grace.",
   });
   expect(endMessage({ ...state, painted: ["111", "101"] }, "a").title).toMatch(/holes/);
+  expect(caption("Whale", state)).toContain("Whale, painted with starlight by Ada and Grace");
 });
 
 test("the map names every level", () => {

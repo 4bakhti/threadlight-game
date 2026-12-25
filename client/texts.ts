@@ -34,16 +34,23 @@ function hostChooses(state: GameState, me: string): string {
   return ` ${host?.name ?? "The host"} chooses what is next.`;
 }
 
+function crewOf(state: GameState): string {
+  return new Intl.ListFormat("en").format(state.players.map((player) => player.name));
+}
+
+/** The line below a downloaded picture. */
+export function caption(title: string, state: GameState): string {
+  return `${title}, painted with starlight by ${crewOf(state)} · Threadlight`;
+}
+
 export function endMessage(state: GameState, me: string): { title: string; text: string } {
   const level = `Level ${state.level + 1}`;
   const next = hostChooses(state, me);
   if (state.phase === "finished") {
-    const names = state.players.map((player) => player.name);
-    const crew = new Intl.ListFormat("en").format(names);
     const isWhole = !state.painted.join("").includes("0");
     return {
       title: isWhole ? "Your picture is complete!" : "Your picture, with a few holes",
-      text: `Painted by ${crew}.${isWhole ? "" : " You can still go back and fill the holes."}`,
+      text: `Painted by ${crewOf(state)}.${isWhole ? "" : " You can still go back and fill the holes."}`,
     };
   }
   if (state.phase === "won") {

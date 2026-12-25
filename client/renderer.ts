@@ -9,6 +9,7 @@ export const LIGHT_COLOURS = ["#ff9a62", "#b79bff", "#7fe3ff", "#9cf5b5"];
 const SKY: Box = { x: 160, y: 100, width: 960, height: 510 };
 /** After a level the whole picture takes the upper part of the sky. */
 const GALLERY: Box = { x: 120, y: 24, width: 1040, height: 400 };
+const FINALE: Box = { x: 50, y: 20, width: 1180, height: 480 };
 const FULL_TURN = Math.PI * 2;
 
 type Rgb = [number, number, number];
@@ -60,6 +61,10 @@ export class Renderer {
     context.textBaseline = "middle";
 
     this.sky(now, dawn);
+    if (state.phase === "finished") {
+      this.picture.drawFinished(context, FINALE, now);
+      return;
+    }
     if (state.phase !== "playing") {
       this.picture.drawWhole(context, GALLERY, now);
       return;

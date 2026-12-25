@@ -464,6 +464,34 @@ figure canvas {
   font-size: 0.9rem;
 }
 
+.turn {
+  display: none;
+  color: var(--gold);
+}
+
+/* Only a phone held upright: a narrow window on a computer cannot be turned. */
+@media (max-width: 600px) and (orientation: portrait) and (pointer: coarse) {
+  .turn {
+    display: block;
+  }
+
+  /* Below the field, which is 16:9 and in the middle of the screen. */
+  #game .turn {
+    position: absolute;
+    inset: calc(50% + 28.125vw + 24px) 16px auto;
+    text-align: center;
+    pointer-events: none;
+    animation: leave 1s 9s forwards;
+  }
+}
+
+@keyframes leave {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
 /* A phone held upright. The field has empty sky above it, so the bar gets a second row there. */
 @media (max-width: 600px) and (orientation: portrait) {
   .hud {

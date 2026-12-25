@@ -60,3 +60,22 @@ export function takeSeat(storage: Storage, code: string | null): string | null {
     return null;
   }
 }
+
+const MUTED = "threadlight.muted";
+
+export function isMuted(storage: Storage): boolean {
+  try {
+    return storage.getItem(MUTED) === "yes";
+  } catch {
+    return false;
+  }
+}
+
+export function setMuted(storage: Storage, muted: boolean): void {
+  try {
+    if (muted) storage.setItem(MUTED, "yes");
+    else storage.removeItem(MUTED);
+  } catch {
+    // Without storage the choice only lasts until the page is closed.
+  }
+}

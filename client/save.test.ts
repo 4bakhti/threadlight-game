@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import type { Progress } from "../shared/progress.ts";
-import { forget, keepSeat, load, type Save, save, takeSeat } from "./save.ts";
+import { forget, isMuted, keepSeat, load, type Save, save, setMuted, takeSeat } from "./save.ts";
 
 /** A browser storage that keeps its items in a map. */
 function storage(): Storage {
@@ -62,4 +62,13 @@ test("a seat is remembered for one return to the same room", () => {
   keepSeat(tab, "ABCD:secret");
   expect(takeSeat(tab, "WXYZ")).toBeNull();
   expect(takeSeat(tab, "ABCD")).toBeNull();
+});
+
+test("the browser remembers that the sound is off", () => {
+  const browser = storage();
+  expect(isMuted(browser)).toBe(false);
+  setMuted(browser, true);
+  expect(isMuted(browser)).toBe(true);
+  setMuted(browser, false);
+  expect(isMuted(browser)).toBe(false);
 });

@@ -192,6 +192,29 @@ button:disabled,
   pointer-events: none;
 }
 
+#sound {
+  position: absolute;
+  top: 88px;
+  left: 12px;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  padding: 0;
+  opacity: 0.8;
+}
+
+#sound svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+#sound[aria-pressed="true"] .off,
+#sound[aria-pressed="false"] .on {
+  display: none;
+}
+
 #end {
   /* At the bottom, so that the picture stays in view. */
   align-self: end;
@@ -465,6 +488,10 @@ figure canvas {
     flex-basis: 100%;
   }
 
+  #sound {
+    top: 124px;
+  }
+
   #preview {
     top: 124px;
     width: auto;
@@ -497,6 +524,11 @@ figure canvas {
   #game:has(.hud:not([hidden])) #sky {
     height: calc(100% - var(--bar));
     margin-top: var(--bar);
+  }
+
+  #sound {
+    top: calc(var(--bar) + 8px);
+    left: 8px;
   }
 
   #preview {

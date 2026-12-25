@@ -3,6 +3,7 @@ import { replaceOnce } from "../lib.mjs";
 
 replaceOnce(
   "shared/catching.ts",
-  "distanceBetweenSegments(before, star, ...open) <= STAR.small.radius",
-  "distanceBetweenSegments(before, star, ...open) <= STAR.small.radius * 1.5",
+  `    return open !== null && distanceBetweenSegments(before, star, ...open) <= STAR.small.radius;`,
+  `    if (open === null) return false;
+    return distanceBetweenSegments(before, star, ...open) <= STAR.small.radius * 1.5;`,
 );

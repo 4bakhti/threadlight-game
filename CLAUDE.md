@@ -6,13 +6,14 @@ Threadlight is a cooperative browser game for 2 to 4 players. Each player is a l
 
 ## Repository layout
 
-| Path                 | What it holds                                                                                                            |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `shared/`            | The game rules and tuning values. Pure TypeScript: no Colyseus, no DOM, no Node modules, no clock and no `Math.random()` |
-| `shared/config.ts`   | Every tuning value, such as sizes, speeds and times                                                                      |
-| `server/`            | The Colyseus server. It owns the game state and runs the rules from `shared/`                                            |
-| `client/`            | The Vite browser client. It draws the state it receives and sends only input                                             |
-| `.github/workflows/` | `ci.yml` runs the checks, `security.yml` runs the audits and scans                                                       |
+| Path                         | What it holds                                                                                                                |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `shared/`                    | The game rules and tuning values. Pure TypeScript: no Colyseus, no DOM, no Node modules, no clock and no `Math.random()`     |
+| `shared/config.ts`           | Every tuning value, such as sizes, speeds and times                                                                          |
+| `server/`                    | The Colyseus server. It owns the game state and runs the rules from `shared/`                                                |
+| `client/`                    | The Vite browser client. It draws the state it receives and sends only input                                                 |
+| `.github/workflows/`         | `ci.yml` runs the checks, `security.yml` runs the audits and scans                                                           |
+| `.github/rulesets/main.json` | A copy of the rules that protect `main`. GitHub enforces its own copy, so change both together, and only when the human asks |
 
 Tests sit next to the file they test: `shared/config.ts` has `shared/config.test.ts`.
 
@@ -49,6 +50,8 @@ Use the Node version in `.nvmrc`. Run `npm install` once.
 | Done                          | After the pull request is merged               |
 
 Agents move an issue at most to QA. An agent never sets Accepted or Done, not even when asked to hurry. A pull request is merged only when its issue is Accepted and the checks are green. Merge with a merge commit, starting with the oldest pull request.
+
+`main` is protected for everyone, the owner included: changes arrive only through pull requests, and `check`, `security` and `codeql` must pass.
 
 ## Definition of done
 

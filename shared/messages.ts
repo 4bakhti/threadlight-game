@@ -1,8 +1,11 @@
 import type { Vec } from "./state.ts";
 
+/** The name of the room type on the server. */
+export const ROOM = "crew";
+
 /** Everything a client may send. Clients never send state. */
-export const MESSAGE = { input: "input", start: "start", again: "again" } as const;
-/** What the server sends after every step. */
+export const MESSAGE = { hello: "hello", input: "input", start: "start", again: "again" } as const;
+/** What the server sends: the whole game state, after a change and in reply to `hello`. */
 export const SNAPSHOT = "snapshot";
 
 const MAX_NAME = 14;

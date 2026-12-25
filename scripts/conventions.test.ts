@@ -47,6 +47,7 @@ describe("commits", () => {
 test.each([
   ["no link", { body: "## What changed" }, /exactly one line/],
   ["a link in a comment", { body: "<!-- Closes #17 -->" }, /exactly one line/],
+  ["a link in a comment that never ends", { body: "<!--\nCloses #17\n" }, /exactly one line/],
   ["two links", { body: "Closes #17\nCloses #18" }, /exactly one line/],
   ["a link to another issue", { body: "Closes #18" }, /closes #18/],
   ["a wrong branch", { branch: "patch-1" }, /must look like/],

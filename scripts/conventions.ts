@@ -35,6 +35,16 @@ export function commitProblems(message: string, issue: number | null): string[] 
   return problems;
 }
 
+/** The text that GitHub shows. A comment that never ends hides everything after it. */
+function withoutComments(text: string): string {
+  const [start = "", ...rest] = text.split("<!--");
+  const shown = rest.map((part) => {
+    const end = part.indexOf("-->");
+    return end < 0 ? "" : part.slice(end + 3);
+  });
+  return [start, ...shown].join("");
+}
+
 /** Checks the names and links of a pull request. An empty list means that everything is fine. */
 export function pullRequestProblems({ branch, title, body, commits }: PullRequest): string[] {
   const issue = issueOfBranch(branch);
@@ -48,8 +58,7 @@ export function pullRequestProblems({ branch, title, body, commits }: PullReques
       `The title "${title}" must look like a Conventional Commit, "feat: add room codes".`,
     );
 
-  // Text in comments of the template does not count.
-  const visible = body.replace(/<!--[\s\S]*?-->/g, "");
+  const visible = withoutComments(body);
   const closes = [...visible.matchAll(/^Closes #(\d+)\s*$/gm)].map((match) => Number(match[1]));
   if (closes.length !== 1)
     problems.push(`The description must have exactly one line "Closes #${issue ?? "N"}".`);

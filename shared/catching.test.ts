@@ -9,7 +9,7 @@ const left = { x: 400, y: 400 };
 const right = { x: 700, y: 400 };
 
 function starAt(x: number, y: number, change: Partial<Star> = {}): Star {
-  return { id: 99, kind: "small", x, y, px: x, py: y, vx: 0, vy: 0, ...change };
+  return { id: 99, kind: "small", patch: 0, x, y, px: x, py: y, vx: 0, vy: 0, ...change };
 }
 
 /** Two lights with a connected thread at height 400, and one star. */
@@ -26,7 +26,9 @@ test("a star that touches the thread is caught once", () => {
   catchStars(state);
   expect(state.collected).toBe(1);
   expect(state.stars).toEqual([]);
-  expect(state.events).toEqual([{ kind: "catch", x: 550, y: 400 - STAR.small.radius }]);
+  expect(state.events).toEqual([
+    { kind: "catch", x: 550, y: 400 - STAR.small.radius, patches: [0] },
+  ]);
 });
 
 test("a star just out of reach is not caught", () => {
@@ -84,7 +86,7 @@ test("a big star inside a closed triangle is trapped and is worth more", () => {
   const state = triangleAnd(starAt(550, 330));
   catchStars(state);
   expect(state.collected).toBe(STAR.big.worth);
-  expect(state.events).toEqual([{ kind: "trap", x: 550, y: 330 }]);
+  expect(state.events).toEqual([{ kind: "trap", x: 550, y: 330, patches: [0, 1, 2, 3] }]);
 });
 
 test("a big star outside the triangle, or only on a thread, is not trapped", () => {

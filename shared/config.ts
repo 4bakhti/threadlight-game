@@ -8,7 +8,10 @@ export const ARENA = { width: 1280, height: 720, ground: 660 };
 export const MIN_PLAYERS = 2;
 export const MAX_PLAYERS = 4;
 
-/** Stars the crew needs, by number of players. */
+/** How many levels a picture can have. The first is the default. */
+export const LEVELS = [5, 10, 20];
+
+/** Patches in every level, by the number of players who start the picture. */
 export const GOAL: Record<number, number> = { 2: 25, 3: 35, 4: 45 };
 
 export const LIGHT = {

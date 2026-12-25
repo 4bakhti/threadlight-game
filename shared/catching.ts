@@ -1,5 +1,6 @@
 import { LIGHT, STAR } from "./config.ts";
 import { distanceBetweenSegments, insideTriangle } from "./geometry.ts";
+import { paint } from "./painting.ts";
 import type { GameState, Player, Star, Vec } from "./state.ts";
 import { endsOf } from "./threads.ts";
 
@@ -52,8 +53,9 @@ export function catchStars(state: GameState): void {
         ? touchesThread(state, star)
         : triangles.some((corners) => insideTriangle(star, ...corners));
     if (!caught) return true;
-    state.collected += STAR[star.kind].worth;
-    state.events.push({ kind: star.kind === "small" ? "catch" : "trap", x: star.x, y: star.y });
+    const patches = paint(state, star.patch, STAR[star.kind].worth);
+    const kind = star.kind === "small" ? "catch" : "trap";
+    state.events.push({ kind, x: star.x, y: star.y, patches });
     return false;
   });
 }

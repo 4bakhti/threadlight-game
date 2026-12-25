@@ -12,4 +12,5 @@ export function decideOutcome(state: GameState, dt: number): void {
     state.phase = "lost";
     state.lostBecause = "dawn";
   }
+  if (state.phase !== "playing") state.reached = Math.max(state.reached, state.level + 1);
 }

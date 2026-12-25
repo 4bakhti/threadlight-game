@@ -8,7 +8,7 @@ argument-hint: <issue number>
 # Start work on issue $ARGUMENTS
 
 1. Read the issue: `gh issue view N --comments`. If it has no label, no goal or no "Done when" checklist, add them first. If something in it can be understood in two ways, ask the human now.
-2. Check that nobody else has started: `gh pr list --search "Closes #N in:body"` and `git branch --all --list "*/N-*"`.
+2. Check that nobody else has started: `git fetch origin` and `git branch --all --list "*/N-*"`. Branch names carry the issue number, and a search in pull requests also finds similar numbers.
 3. Look at the working tree with `git status --short`. Do not take changes of someone else with you. Ask when there are any.
 4. Choose the base. Use `main` after `git fetch origin`, or the branch of an open pull request when this issue needs its work.
 5. Create the branch from the base: `git switch --create <type>/N-<short-description> <base>`. The type is `feat`, `fix`, `docs`, `test`, `refactor`, `perf`, `ci` or `chore`.

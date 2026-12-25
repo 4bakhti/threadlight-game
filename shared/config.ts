@@ -18,3 +18,10 @@ export const LIGHT = {
   /** How quickly a light reaches the speed the player asks for. Higher is snappier. */
   response: 9,
 };
+
+export const THREAD = {
+  /** Lights that come this close connect. */
+  connect: 420,
+  /** A connected thread snaps beyond this length. */
+  snap: 560,
+};

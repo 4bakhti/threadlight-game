@@ -25,3 +25,11 @@ export const THREAD = {
   /** A connected thread snaps beyond this length. */
   snap: 560,
 };
+
+export const STAR = {
+  small: { radius: 14, minSpeed: 90, maxSpeed: 170, every: 1.5, worth: 1 },
+  big: { radius: 30, minSpeed: 55, maxSpeed: 70, every: 11, worth: 4 },
+  drift: 40,
+  /** Stars appear at least this far from the sides. */
+  margin: 120,
+};

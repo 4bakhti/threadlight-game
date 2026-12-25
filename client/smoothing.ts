@@ -1,7 +1,10 @@
 import type { GameState, Vec } from "../shared/state.ts";
 
-/** How far behind the newest snapshot the game is drawn, in seconds. It hides uneven arrival. */
-const DELAY = 0.07;
+/**
+ * How far behind the newest snapshot the game is drawn, in seconds. It hides uneven arrival: the
+ * free server sends 30 snapshots per second, but with gaps of up to 0.1 seconds.
+ */
+export const DELAY = 0.12;
 const KEEP = 12;
 
 function mix(from: number, to: number, share: number): number {

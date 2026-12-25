@@ -2,6 +2,10 @@
 
 Threadlight is a cooperative browser game for 2 to 4 players. Stay close to each other to keep the thread of light between you, and catch falling stars with it to paint a picture.
 
+**Play:** https://threadlight-game.onrender.com
+
+The free server falls asleep when nobody plays. The first visit can then take about a minute.
+
 ## Bots
 
 You can play alone or fill up a small crew with bots.

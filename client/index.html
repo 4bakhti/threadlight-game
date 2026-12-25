@@ -23,14 +23,39 @@
         </form>
       </section>
 
-      <section id="lobby" class="panel" hidden>
-        <p>Room code</p>
-        <p id="room-code" class="code"></p>
-        <button id="copy" type="button" class="quiet">Copy invite link</button>
-        <ul id="crew"></ul>
-        <button id="start" type="button">Start</button>
-        <p>Move with WASD or the arrow keys, or hold the mouse or a finger where you want to go.</p>
-        <p id="lobby-hint" aria-live="polite"></p>
+      <section id="lobby" class="panel wide" hidden>
+        <div class="column">
+          <p>Room code</p>
+          <p id="room-code" class="code"></p>
+          <button id="copy" type="button" class="quiet">Copy invite link</button>
+          <ul id="crew"></ul>
+          <p>Move with WASD or the arrow keys, or hold the mouse or a finger where you want to go.</p>
+        </div>
+        <fieldset id="choices" class="column">
+          <legend class="hidden">Game settings</legend>
+          <figure>
+            <canvas id="lobby-preview" width="480" height="206" aria-label="The picture you will paint"></canvas>
+            <figcaption>Catch stars to paint <strong id="picture-title">a picture</strong></figcaption>
+          </figure>
+          <div id="picture-choice" class="row">
+            <label class="button">Upload a photo <input id="photo" type="file" accept="image/*" class="hidden" /></label>
+            <span id="built-in" class="row"></span>
+          </div>
+          <p id="photo-error" class="error" role="alert"></p>
+          <div class="setting">
+            <span id="difficulty-label">Difficulty</span>
+            <div id="difficulty" class="choice" role="radiogroup" aria-labelledby="difficulty-label"></div>
+          </div>
+          <div class="setting">
+            <span id="levels-label">Levels</span>
+            <div id="levels" class="choice" role="radiogroup" aria-labelledby="levels-label"></div>
+          </div>
+          <p id="keep-hint" hidden>Another picture or number of levels starts from the beginning.</p>
+        </fieldset>
+        <div class="footer">
+          <button id="start" type="button">Start</button>
+          <p id="lobby-hint" aria-live="polite"></p>
+        </div>
       </section>
 
       <section id="game" hidden>

@@ -8,6 +8,12 @@ export function lobbyHint(state: GameState, me: string): string {
   return `${host?.name ?? "The host"} starts the round.`;
 }
 
+/** What the start button does. `next` is the level the crew would play. */
+export function startLabel(state: GameState, next: number | null): string {
+  const isRunning = state.patches > 0 && next !== null;
+  return isRunning ? `Continue with level ${next + 1} of ${state.levels}` : "Start";
+}
+
 /** Seconds as a clock, such as 1:24. It shows 0:01 until the time is really over. */
 export function clock(seconds: number): string {
   const whole = Math.max(0, Math.ceil(seconds));

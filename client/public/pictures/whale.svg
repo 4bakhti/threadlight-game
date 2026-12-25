@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="800" viewBox="0 0 1600 800">
+  <title>Whale</title>
+  <defs>
+    <linearGradient id="sea" x2="0" y2="1"><stop stop-color="#1b3f8f"/><stop offset="1" stop-color="#06143c"/></linearGradient>
+    <linearGradient id="skin" x2="0" y2="1"><stop stop-color="#7fe3ff"/><stop offset=".6" stop-color="#3f8fe0"/><stop offset="1" stop-color="#2b5fc0"/></linearGradient>
+    <linearGradient id="belly" x2="0" y2="1"><stop stop-color="#f6fbff"/><stop offset="1" stop-color="#b7d4f2"/></linearGradient>
+  </defs>
+  <rect width="1600" height="800" fill="url(#sea)"/>
+  <g fill="#2f62b8" opacity=".6"><path d="M0 90Q200 40 400 90T800 90T1200 90T1600 90V130Q1400 80 1200 130T800 130T400 130T0 130Z"/><path d="M0 200Q200 150 400 200T800 200T1200 200T1600 200V225Q1400 175 1200 225T800 225T400 225T0 225Z"/></g>
+  <path d="M180 470C190 290 420 190 720 215C930 232 1060 330 1190 350C1270 360 1310 300 1290 220C1350 230 1400 265 1420 310C1460 270 1520 262 1570 280C1545 370 1460 430 1360 440C1240 590 1000 650 720 640C400 640 190 610 180 470Z" fill="url(#skin)"/>
+  <path d="M184 490C330 540 560 530 760 560C900 580 1010 575 1090 560C980 625 850 645 720 640C410 640 210 610 184 490Z" fill="url(#belly)"/>
+  <g stroke="#8fb4dc" stroke-width="7" fill="none"><path d="M260 540C400 580 560 570 740 595"/><path d="M330 580C450 605 580 600 720 617"/></g>
+  <path d="M620 560C640 660 720 730 820 740C800 670 770 600 740 565Z" fill="#2b5fc0"/>
+  <circle cx="330" cy="430" r="26" fill="#0b1736"/><circle cx="338" cy="422" r="9" fill="#fff"/>
+  <g fill="#ffd6a0"><circle cx="540" cy="290" r="13"/><circle cx="640" cy="270" r="9"/><circle cx="740" cy="300" r="14"/><circle cx="850" cy="320" r="9"/><circle cx="950" cy="370" r="12"/><circle cx="600" cy="340" r="8"/></g>
+  <g fill="none" stroke="#d8f6ff" stroke-width="16" stroke-linecap="round"><path d="M560 200C560 130 520 90 460 95"/><path d="M560 200C560 130 600 90 660 95"/><path d="M560 200V80"/></g>
+  <g fill="#ff8f70"><path d="M60 800C40 720 90 700 80 620C130 690 110 730 130 800Z"/><path d="M170 800C160 740 200 720 200 670C235 730 215 750 230 800Z"/><path d="M1400 800C1390 730 1440 700 1430 640C1480 710 1460 740 1480 800Z"/></g>
+  <g fill="#5fe0a8"><path d="M1510 800C1480 720 1540 680 1510 590C1580 670 1560 740 1570 800Z"/><path d="M270 800C250 750 290 730 280 690C320 740 310 770 320 800Z"/></g>
+  <g fill="#9fe6ff" opacity=".75"><circle cx="1040" cy="150" r="14"/><circle cx="1090" cy="110" r="9"/><circle cx="1010" cy="100" r="7"/><circle cx="240" cy="260" r="11"/><circle cx="200" cy="220" r="7"/></g>
+</svg>

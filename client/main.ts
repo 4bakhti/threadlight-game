@@ -1,9 +1,11 @@
 import { TICK_RATE } from "../shared/config.ts";
 import { MESSAGE } from "../shared/messages.ts";
+import type { Picture } from "../shared/picture.ts";
 import type { GameState, Vec } from "../shared/state.ts";
 import { type Connection, cleanCode, connect, invitedTo, inviteLink } from "./connection.ts";
 import { Controls } from "./controls.ts";
 import { element } from "./dom.ts";
+import { Lobby } from "./lobby.ts";
 import { Renderer } from "./renderer.ts";
 import { showScreens } from "./screens.ts";
 
@@ -19,6 +21,7 @@ let connection: Connection | null = null;
 
 const renderer = new Renderer(element<HTMLCanvasElement>("sky"));
 const controls = new Controls(element("game"));
+const lobby = new Lobby((type, message) => connection?.room.send(type, message));
 let latest: GameState | null = null;
 let sent: Vec = { x: 0, y: 0 };
 
@@ -27,7 +30,15 @@ function receive(state: GameState) {
   if (state.phase !== latest?.phase) sent = { x: 0, y: 0 };
   latest = state;
   renderer.receive(state, performance.now() / 1000);
-  if (connection) showScreens(state, connection.me);
+  if (!connection) return;
+  showScreens(state);
+  lobby.show(state, connection.me);
+}
+
+function receivePicture(picture: Picture) {
+  renderer.picture.setPicture(picture);
+  if (latest) renderer.picture.update(latest, performance.now() / 1000);
+  lobby.showPicture(picture);
 }
 
 /** Back to the first screen, for example after the connection was lost. */
@@ -43,14 +54,13 @@ async function enter(code: string | null) {
   errorText.textContent = "";
   for (const button of homeButtons) button.disabled = true;
   try {
-    connection = await connect(nameInput.value, code, receive, (picture) =>
-      renderer.picture.setPicture(picture),
-    );
+    connection = await connect(nameInput.value, code, receive, receivePicture);
     element("room-code").textContent = connection.code;
     history.replaceState(null, "", inviteLink(connection.code));
     connection.room.onLeave(() => leaveToHome("The connection was lost. Join again."));
     element("home").hidden = true;
     if (latest) receive(latest);
+    if (!code) await lobby.useDefault();
   } catch (error) {
     errorText.textContent = error instanceof Error ? error.message : String(error);
   } finally {
@@ -66,7 +76,6 @@ element("join-form").addEventListener("submit", (event) => {
   else errorText.textContent = "A room code has 4 letters.";
 });
 
-element("start").addEventListener("click", () => connection?.room.send(MESSAGE.start));
 element("again").addEventListener("click", () => connection?.room.send(MESSAGE.again));
 
 element("copy").addEventListener("click", async (event) => {
@@ -96,6 +105,7 @@ function sendInput() {
 setInterval(sendInput, 1000 / TICK_RATE);
 
 const preview = element<HTMLCanvasElement>("preview");
+const lobbyPreview = element<HTMLCanvasElement>("lobby-preview");
 let previewVersion = 0;
 let previewLevel: number | undefined;
 
@@ -105,6 +115,7 @@ function drawFrame(milliseconds: number) {
     previewVersion = renderer.picture.version;
     previewLevel = latest?.level;
     renderer.picture.drawPreview(preview, latest?.patches ? latest.level : null);
+    renderer.picture.drawPreview(lobbyPreview, null);
   }
   requestAnimationFrame(drawFrame);
 }

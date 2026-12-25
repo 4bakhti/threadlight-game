@@ -16,6 +16,7 @@
     "format": "biome check --write .",
     "typecheck": "tsc",
     "test": "vitest run",
+    "eval": "node evals/run.mjs",
     "check": "npm run lint && npm run typecheck && npm test"
   },
   "dependencies": {

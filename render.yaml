@@ -1,0 +1,16 @@
+# Render reads this file to host the game: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: threadlight-game
+    runtime: node
+    plan: free
+    region: frankfurt
+    # The build needs Vite and TypeScript, which are development dependencies.
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    # A new version only goes online when the checks on GitHub are green.
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: NODE_ENV
+        value: production

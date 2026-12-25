@@ -16,6 +16,7 @@ Threadlight is a cooperative browser game for 2 to 4 players. Each player is a l
 | `client/public/pictures/`    | Built-in pictures. Only add pictures that we made or that have a free licence, and credit the author                         |
 | `render.yaml`                | How Render hosts the game. It builds `dist/` and runs `npm start`, and checks `/health`                                      |
 | `evals/`                     | Tasks for an agent, each with a `task.md` and a `check.mjs` that decides whether the result is right                         |
+| `.claude/skills/`            | Workflows for agents: `start-issue`, `add-game-rule` and `open-pr`                                                           |
 | `.github/workflows/`         | `ci.yml` runs the checks, `security.yml` the audits and scans, `conventions.yml` checks names and links                      |
 | `.github/rulesets/main.json` | A copy of the rules that protect `main`. GitHub enforces its own copy, so change both together, and only when the human asks |
 
@@ -39,7 +40,7 @@ Use the Node version in `.nvmrc`. Run `npm install` once.
 
 1. Start from a GitHub issue with a label, a goal and a "Done when" checklist. If there is none, create it first.
 2. Create one branch per issue, named `<type>/<issue>-<short-description>`, for example `feat/17-threads`.
-3. Move the issue to In progress on the [project board](https://github.com/users/4bakhti/projects/1).
+3. Move the issue to In progress on the [project board](https://github.com/users/4bakhti/projects/1), for example with `node scripts/move-issue.ts 17 In progress`.
 4. Commit with [Conventional Commits](https://www.conventionalcommits.org/) and put `Refs #17` on its own line in the body. Agents keep their `Co-Authored-By:` line.
 5. Open one pull request per issue with `Closes #17` and the template filled in. If it builds on work that is not merged yet, use that branch as the base.
 6. When the checks are green, move the issue to QA and say what the human should check. Then stop.

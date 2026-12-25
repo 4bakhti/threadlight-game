@@ -11,6 +11,7 @@ import {
 } from "../shared/messages.ts";
 import { canPlay, clearPainting, finishPicture, nextLevel } from "../shared/painting.ts";
 import { type Picture, parsePicture } from "../shared/picture.ts";
+import { parseProgress } from "../shared/progress.ts";
 import {
   addPlayer,
   createState,
@@ -44,6 +45,7 @@ export class CrewRoom extends Room {
     });
     this.onMessage(MESSAGE.input, (client, message) => this.steer(client, message));
     this.onHostMessage(MESSAGE.picture, (message) => this.choosePicture(message));
+    this.onHostMessage(MESSAGE.resume, (message) => this.resume(message));
     this.onHostMessage(MESSAGE.setup, (message) => this.setUp(message));
     this.onHostMessage(MESSAGE.start, () => this.start());
     this.onHostMessage(MESSAGE.play, (message) => this.play(message));
@@ -71,6 +73,16 @@ export class CrewRoom extends Room {
     this.picture = picture;
     clearPainting(this.game);
     this.broadcast(PICTURE, picture);
+  }
+
+  /** Goes on with a picture that the host saved in an earlier session. */
+  private resume(message: unknown) {
+    const saved = message as { picture?: unknown; progress?: unknown } | null;
+    const progress = parseProgress(saved?.progress);
+    if (!progress || !parsePicture(saved?.picture)) return;
+    if (this.game.phase !== "lobby") return;
+    this.choosePicture(saved?.picture);
+    Object.assign(this.game, progress);
   }
 
   private setUp(message: unknown) {

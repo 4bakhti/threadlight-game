@@ -196,3 +196,24 @@ test("a crew that loses a player goes on with the same picture", async () => {
   const next = await seen.until((state) => state.phase === "playing");
   expect(next.level).toBe(1);
 });
+
+test("a host goes on with a saved picture, and damaged progress is refused", async () => {
+  const host = await server.client().create(ROOM, {});
+  const guest = await server.client().joinById(host.roomId, {});
+  const seen = watch(host);
+  watch(guest);
+  const progress = {
+    difficulty: "hard",
+    levels: 10,
+    patches: 25,
+    painted: ["1".repeat(25), `${"1".repeat(24)}0`, ...Array(8).fill("0".repeat(25))],
+    reached: 2,
+  };
+  host.send(MESSAGE.resume, { picture, progress: { ...progress, reached: 99 } });
+  host.send(MESSAGE.resume, { picture, progress });
+  const lobby = await seen.until((state) => state.patches > 0);
+  expect(lobby).toMatchObject(progress);
+  host.send(MESSAGE.start);
+  const state = await seen.until((next) => next.phase === "playing");
+  expect(state).toMatchObject({ level: 2, reached: 2 });
+});

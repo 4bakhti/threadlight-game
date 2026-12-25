@@ -11,6 +11,7 @@ export const MESSAGE = {
   input: "input",
   /** The rest is only for the host. */
   picture: "picture",
+  resume: "resume",
   setup: "setup",
   start: "start",
   play: "play",

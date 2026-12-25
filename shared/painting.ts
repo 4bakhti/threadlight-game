@@ -1,6 +1,8 @@
 import { random } from "./random.ts";
 import type { GameState } from "./state.ts";
 
+type Painted = Pick<GameState, "painted" | "reached">;
+
 const HOLE = "0";
 const PAINTED = "1";
 
@@ -21,14 +23,14 @@ export function clearPainting(state: GameState): void {
 }
 
 /** A crew can play the next new level, and every earlier level that still has holes. */
-export function canPlay(state: GameState, level: unknown): level is number {
+export function canPlay(state: Painted, level: unknown): level is number {
   if (!Number.isInteger(level)) return false;
   const index = level as number;
   return index >= 0 && index <= state.reached && holesIn(state, index).length > 0;
 }
 
 /** The level a crew should play next: a new one, or else the first with holes. */
-export function nextLevel(state: GameState): number | null {
+export function nextLevel(state: Painted): number | null {
   if (canPlay(state, state.reached)) return state.reached;
   const level = state.painted.findIndex((_, index) => holesIn(state, index).length > 0);
   return level === -1 ? null : level;

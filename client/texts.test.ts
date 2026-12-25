@@ -1,6 +1,14 @@
 import { expect, test } from "vitest";
 import { addPlayer, createState, type GameState } from "../shared/state.ts";
-import { caption, clock, endMessage, levelLabel, lobbyHint, startLabel } from "./texts.ts";
+import {
+  caption,
+  clock,
+  continueLabel,
+  endMessage,
+  levelLabel,
+  lobbyHint,
+  startLabel,
+} from "./texts.ts";
 
 test("the lobby tells each player what to do next", () => {
   const state = createState();
@@ -61,4 +69,8 @@ test("the start button says when a picture goes on", () => {
   const state = createState();
   expect(startLabel(state, null)).toBe("Start");
   expect(startLabel({ ...state, patches: 25, levels: 10 }, 3)).toBe("Continue with level 4 of 10");
+});
+
+test("the first screen says which picture goes on", () => {
+  expect(continueLabel("Whale", 10, 3)).toBe("Continue Whale, level 4 of 10");
 });

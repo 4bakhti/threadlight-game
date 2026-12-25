@@ -8,6 +8,12 @@ export function lobbyHint(state: GameState, me: string): string {
   return `${host?.name ?? "The host"} starts the round.`;
 }
 
+/** Seconds as a clock, such as 1:24. It shows 0:01 until the time is really over. */
+export function clock(seconds: number): string {
+  const whole = Math.max(0, Math.ceil(seconds));
+  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`;
+}
+
 export function endMessage(state: GameState): { title: string; text: string } {
   if (state.phase === "won") {
     const left = Math.round(state.timeLeft);

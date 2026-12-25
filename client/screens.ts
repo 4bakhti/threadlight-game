@@ -1,7 +1,7 @@
 import { MIN_PLAYERS, ROUND_SECONDS } from "../shared/config.ts";
 import type { GameState } from "../shared/state.ts";
 import { element } from "./dom.ts";
-import { endMessage, lobbyHint } from "./texts.ts";
+import { clock, endMessage, lobbyHint } from "./texts.ts";
 
 const start = element<HTMLButtonElement>("start");
 
@@ -29,6 +29,9 @@ export function showScreens(state: GameState, me: string): void {
   }
 
   element("stars").textContent = `${state.collected} of ${state.goal}`;
+  const timer = element("timer");
+  timer.textContent = clock(state.timeLeft);
+  timer.classList.toggle("urgent", state.timeLeft <= 10);
   element<HTMLProgressElement>("dawn").value = 1 - state.timeLeft / ROUND_SECONDS;
   if (ended) {
     const { title, text } = endMessage(state);

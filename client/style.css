@@ -175,6 +175,17 @@ button:disabled {
   font-variant-numeric: tabular-nums;
 }
 
+.hud .timer {
+  display: inline-block;
+  min-width: 3.2ch;
+  color: #ffffff;
+  font-size: 1.75rem;
+}
+
+.hud .timer.urgent {
+  color: #ff8a80;
+}
+
 .dawn {
   flex: 1;
   display: flex;

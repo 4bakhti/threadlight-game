@@ -32,7 +32,9 @@ const lobby = new Lobby(send);
 const levelEnd = new LevelEnd(send, async (state) => {
   const title = currentPicture?.title ?? "Picture";
   const link = document.createElement("a");
-  link.href = URL.createObjectURL(await renderer.picture.toImage(caption(title, state)));
+  link.href = URL.createObjectURL(
+    await renderer.picture.toImage(caption(title, state), currentPicture?.credit),
+  );
   link.download = `threadlight-${title}.png`;
   link.click();
   // The browser needs the address until the download has started.

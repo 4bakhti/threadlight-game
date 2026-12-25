@@ -32,3 +32,11 @@ test("a title is cut and cleaned, and extra fields are dropped", () => {
   expect(parsed?.title).toBe("a".repeat(40));
   expect(parsed).not.toHaveProperty("extra");
 });
+
+test("a credit stays with the picture, and an empty one is left out", () => {
+  const credit = "Photo: Ada, CC BY-SA 4.0";
+  expect(parsePicture({ ...picture(100, 100), credit })?.credit).toBe(credit);
+  expect(parsePicture({ ...picture(100, 100), credit: "a".repeat(99) })?.credit).toHaveLength(80);
+  for (const empty of ["", 7, null])
+    expect(parsePicture({ ...picture(100, 100), credit: empty })).not.toHaveProperty("credit");
+});

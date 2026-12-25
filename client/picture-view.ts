@@ -283,22 +283,24 @@ export class PictureView {
     context.restore();
   }
 
-  /** The painted picture as an image file, with a line of text below it. */
-  async toImage(caption: string): Promise<Blob> {
+  /** The painted picture as an image file, with a line of text and the credit below it. */
+  async toImage(caption: string, credit = ""): Promise<Blob> {
     if (!this.progress) throw new Error("There is no picture yet");
     const { canvas: source } = this.progress;
     const margin = 40;
     const context = layer(1, 1);
     const { canvas } = context;
     canvas.width = source.width + margin * 2;
-    canvas.height = source.height + margin * 2 + 50;
+    canvas.height = source.height + margin * 2 + (credit ? 84 : 50);
     context.fillStyle = "#0a0b20";
     context.fillRect(0, 0, canvas.width, canvas.height);
     context.drawImage(source, margin, margin);
     context.fillStyle = "#a9b8ce";
     context.font = "600 26px system-ui, sans-serif";
     context.textAlign = "center";
-    context.fillText(caption, canvas.width / 2, canvas.height - margin, source.width);
+    context.fillText(caption, canvas.width / 2, source.height + margin * 2 + 10, source.width);
+    context.font = "400 20px system-ui, sans-serif";
+    context.fillText(credit, canvas.width / 2, source.height + margin * 2 + 46, source.width);
     return new Promise((resolve, reject) =>
       canvas.toBlob(
         (blob) => (blob ? resolve(blob) : reject(new Error("The image could not be made"))),

@@ -1,11 +1,19 @@
 import { MIN_PLAYERS } from "../shared/config.ts";
-import type { GameState } from "../shared/state.ts";
+import type { GameState, Player } from "../shared/state.ts";
 
 export function lobbyHint(state: GameState, me: string): string {
-  if (state.players.length < MIN_PLAYERS) return "Invite a friend. It takes two to hold a thread.";
+  if (state.players.length < MIN_PLAYERS)
+    return "Invite a friend or add a bot. It takes two to hold a thread.";
   if (state.host === me) return "Everyone here? Then start.";
   const host = state.players.find((player) => player.id === state.host);
   return `${host?.name ?? "The host"} starts the round.`;
+}
+
+/** A player in the lobby, with what they are. */
+export function playerLabel(player: Player, host: string | null, me: string): string {
+  const notes = [player.id === me && "you", player.id === host && "host", player.isBot && "bot"];
+  const note = notes.filter(Boolean).join(", ");
+  return note ? `${player.name} (${note})` : player.name;
 }
 
 /** What the start button does. `next` is the level the crew would play. */
@@ -34,7 +42,9 @@ export function levelLabel(index: number, reached: number, holes: number): strin
 
 function hostChooses(state: GameState, me: string): string {
   if (state.host === me)
-    return state.players.length < MIN_PLAYERS ? " Invite a friend to go on." : "";
+    return state.players.length < MIN_PLAYERS
+      ? " Invite a friend to go on, or add a bot in the lobby."
+      : "";
   const host = state.players.find((player) => player.id === state.host);
   return ` ${host?.name ?? "The host"} chooses what is next.`;
 }

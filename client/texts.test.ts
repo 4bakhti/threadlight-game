@@ -7,6 +7,7 @@ import {
   endMessage,
   levelLabel,
   lobbyHint,
+  playerLabel,
   startLabel,
 } from "./texts.ts";
 
@@ -73,4 +74,16 @@ test("the start button says when a picture goes on", () => {
 
 test("the first screen says which picture goes on", () => {
   expect(continueLabel("Whale", 10, 3)).toBe("Continue Whale, level 4 of 10");
+});
+
+test("the lobby says who is the host, who is a bot and who is me", () => {
+  const state = createState();
+  addPlayer(state, "a", "Ada");
+  addPlayer(state, "g", "Grace");
+  addPlayer(state, "b", "Nova", true);
+  expect(state.players.map((player) => playerLabel(player, state.host, "a"))).toEqual([
+    "Ada (you, host)",
+    "Grace",
+    "Nova (bot)",
+  ]);
 });

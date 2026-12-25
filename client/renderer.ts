@@ -77,7 +77,9 @@ export class Renderer {
     }
     for (const star of state.stars) this.star(star, state.level, now);
     for (const shadow of state.shadows) this.shadow(shadow, now);
-    for (const player of state.players) this.light(player, player.id === me);
+    // The player's own light comes last, so that no other light hides it.
+    for (const player of state.players) if (player.id !== me) this.light(player, false);
+    for (const player of state.players) if (player.id === me) this.light(player, true);
     this.effects.draw(context, now);
   }
 

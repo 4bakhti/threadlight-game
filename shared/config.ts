@@ -50,6 +50,8 @@ export const BOT = {
   pace: 0.7,
   /** A bot only goes for stars this close to its partner. */
   helpsWithin: 200,
+  /** A bot moves aside when another light is this close, so that it hides nobody. */
+  keepsAway: 75,
 };
 
 export const GLOW = {

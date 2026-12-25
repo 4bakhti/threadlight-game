@@ -12,6 +12,7 @@ Threadlight is a cooperative browser game for 2 to 4 players. Each player is a l
 | `shared/config.ts`           | Every tuning value, such as sizes, speeds and times                                                                          |
 | `server/`                    | The Colyseus server. It owns the game state and runs the rules from `shared/`                                                |
 | `client/`                    | The Vite browser client. It draws the state it receives and sends only input                                                 |
+| `scripts/`                   | The checks that `npm run check` and CI run besides the linter, the type checker and the tests                                |
 | `client/public/pictures/`    | Built-in pictures. Only add pictures that we made or that have a free licence, and credit the author                         |
 | `render.yaml`                | How Render hosts the game. It builds `dist/` and runs `npm start`, and checks `/health`                                      |
 | `.github/workflows/`         | `ci.yml` runs the checks, `security.yml` runs the audits and scans                                                           |

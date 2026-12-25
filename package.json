@@ -12,7 +12,7 @@
     "dev:client": "vite",
     "build": "tsc && vite build",
     "start": "tsx server/index.ts",
-    "lint": "biome check --error-on-warnings .",
+    "lint": "biome check --error-on-warnings . && node scripts/check-conflicts.ts",
     "format": "biome check --write .",
     "typecheck": "tsc",
     "test": "vitest run",

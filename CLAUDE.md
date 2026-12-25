@@ -16,6 +16,7 @@ Threadlight is a cooperative browser game for 2 to 4 players. Each player is a l
 | `client/public/pictures/`    | Built-in pictures. Only add pictures that we made or that have a free licence, and credit the author                                        |
 | `render.yaml`                | How Render hosts the game. It builds `dist/` and runs `npm start`, and checks `/health`                                                     |
 | `evals/`                     | Tasks for an agent, each with a `task.md` and a `check.mjs` that decides whether the result is right                                        |
+| `HARNESS.md`                 | What each part of the harness does, what it caught, and the results of the evals                                                            |
 | `.claude/skills/`            | Workflows for agents: `start-issue`, `add-game-rule` and `open-pr`                                                                          |
 | `.github/workflows/`         | `ci.yml` runs the checks, `security.yml` the audits and scans, `conventions.yml` checks names and links                                     |
 | `.github/rulesets/main.json` | A copy of the rules that protect `main`. GitHub enforces its own copy, so change both together, and only when the human asks                |
@@ -55,13 +56,15 @@ Use the Node version in `.nvmrc`. Run `npm install` once.
 | Accepted                      | Only a human, after checking the work          |
 | Done                          | After the pull request is merged               |
 
-Agents move an issue at most to QA. An agent never sets Accepted or Done, not even when asked to hurry. A pull request is merged only when its issue is Accepted and the checks are green. Merge with a merge commit, starting with the oldest pull request.
+Agents move an issue at most to QA, and `scripts/move-issue.ts` refuses everything else. The human sets Accepted and Done on the [board](https://github.com/users/4bakhti/projects/1). An agent never sets Accepted or Done, not even when asked to hurry. A pull request is merged only when its issue is Accepted and the checks are green. Merge with a merge commit, starting with the oldest pull request.
 
 `main` is protected for everyone, the owner included: changes arrive only through pull requests, and `check`, `security` and `codeql` must pass.
 
 ### Files that agents do not change
 
 A hook in `.claude/settings.json` refuses edits to the files that judge an agent's work: the workflows, the rulesets, the hooks, `scripts/`, `evals/` and the settings of the linter, the type checker and the tests. The list is in `scripts/hooks/protected.ts`. When one of them is wrong, tell the human what should change and why. The human edits it, or starts the agent with `THREADLIGHT_EDIT_CHECKS=1` for an issue about the harness.
+
+The same hook refuses the first edit in a session that changes what a committed test expects. It asks to look for the cause in the code. When the issue really asks for new behaviour, make the same edit again and say so in the pull request.
 
 ## Definition of done
 
@@ -79,7 +82,8 @@ A hook in `.claude/settings.json` refuses edits to the files that judge an agent
 - Randomness comes from the seed in the state, so a failing round can be replayed.
 - Room behaviour is tested in `server/` with real clients connected to a real server on a free port.
 - When you fix a bug, first write the test that shows it.
-- Do not delete, skip or loosen a test to get a green check. If a test is wrong, say why in the pull request.
+- Do not delete, skip or loosen a test to get a green check.
+- When a test fails that was there before, the test is right and the code is wrong, even when a newer commit looks intended. Fix the code. Only an issue that asks for the new behaviour is a reason to change the test. Without one, stop and ask the human.
 
 ## When the security check fails
 

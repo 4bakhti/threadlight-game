@@ -7,7 +7,9 @@ const path = process.env.GITHUB_EVENT_PATH;
 if (!path) throw new Error("This check runs in GitHub Actions, which sets GITHUB_EVENT_PATH");
 const { pull_request: request } = JSON.parse(readFileSync(path, "utf8"));
 
-const range = `${request.base.sha}..${request.head.sha}`;
+// The base branch as it is now. `base.sha` in the event stays where it was when the pull request
+// was opened, so commits that came with the base later would look like part of this one.
+const range = `origin/${request.base.ref}..${request.head.sha}`;
 const commits = execFileSync("git", ["log", "--no-merges", "--format=%B%x00", range], {
   encoding: "utf8",
 })

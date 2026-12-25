@@ -43,7 +43,7 @@ test("a gap of 0.1 seconds between snapshots does not stop the movement", () => 
   for (let index = 0; index <= 60; index++)
     smoother.push(snapshot(index * step, index), index * step);
   // The next snapshots are late. The light still moves until just before they arrive.
-  const places = [0.02, 0.06, 0.1].map((late) => lightAt(smoother, 60 * step + late) ?? 0);
+  const places = [0.02, 0.08, 0.1].map((late) => lightAt(smoother, 60 * step + late) ?? 0);
   expect(places[1]).toBeGreaterThan(places[0] ?? 0);
   expect(places[2]).toBeGreaterThan(places[1] ?? 0);
 });

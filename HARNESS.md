@@ -27,8 +27,7 @@ This project is mostly written by AI agents. The harness is everything around th
 - **Something it did not catch.** Conflict markers were committed in [pull request 41](https://github.com/4bakhti/threadlight-game/pull/41) and all checks stayed green, because the formatter had turned them into nested quotes. The agent noticed it by reading. [Pull request 88](https://github.com/4bakhti/threadlight-game/pull/88) closed the gap with a check.
 - **Bots on top of each other.** The rule to look at every visible change in a real browser showed a bot that covered the player. Measuring it showed two bots in the same place 76% of the time. [Pull request 79](https://github.com/4bakhti/threadlight-game/pull/79) fixed that and has a test.
 - **The agent that built the hooks.** After it had tried each hook on purpose, the protected files hook stopped it for real when it wanted to change a check. It had to ask the human for permission first.
-
-- **Commits of other issues.** The conventions check [failed on the pull request with this report](https://github.com/4bakhti/threadlight-game/actions/runs/51707513031), because the agent opened it before pushing the branches below it. It contained two commits that belong to other issues.
+- **A check that was wrong.** The conventions check [failed on the pull request with this report](https://github.com/4bakhti/threadlight-game/actions/runs/51707722712). At first that was right, because the branches below it were not pushed yet. It stayed red afterwards, because it compared with an old commit of the base branch. The agent's first explanation was wrong, a second look at the data found the bug, and the check now compares with the branch as it is.
 
 Before that, the conventions check was [made to fail on purpose](https://github.com/4bakhti/threadlight-game/actions/runs/51694563361) in real CI, by taking the `Closes` line out of a pull request.
 
@@ -65,6 +64,5 @@ The clearer sentence made no difference that we could measure. The hook did: in 
 
 - The hooks read commands and edits. A script that an agent writes can still get around them. Issue [#10](https://github.com/4bakhti/threadlight-game/issues/10) adds a check on GitHub's side, which needs an access key from the human.
 - `package.json` is not protected, because agents add dependencies there. A changed `check` command is only visible in the diff.
-- When a pull request builds on another branch and that branch moves, the conventions check compares with the old place until the next push. It can fail although everything is fine.
 - The conventions check is not required for merging yet. The human decides that.
 - The evals cost tokens and are not part of CI. They run by hand after a change to the harness, and four tasks with few attempts only show the larger problems.

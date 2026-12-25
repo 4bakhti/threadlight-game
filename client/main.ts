@@ -2,6 +2,7 @@ import { MESSAGE } from "../shared/messages.ts";
 import type { GameState } from "../shared/state.ts";
 import { type Connection, cleanCode, connect, invitedTo, inviteLink } from "./connection.ts";
 import { element } from "./dom.ts";
+import { Renderer } from "./renderer.ts";
 import { showScreens } from "./screens.ts";
 
 const nameInput = element<HTMLInputElement>("name");
@@ -14,10 +15,12 @@ const homeButtons = [
 
 let connection: Connection | null = null;
 
+const renderer = new Renderer(element<HTMLCanvasElement>("sky"));
 let latest: GameState | null = null;
 
 function receive(state: GameState) {
   latest = state;
+  renderer.receive(state, performance.now() / 1000);
   if (connection) showScreens(state, connection.me);
 }
 
@@ -71,5 +74,11 @@ element("copy").addEventListener("click", async (event) => {
     button.textContent = "Copy invite link";
   }, 2000);
 });
+
+function drawFrame(milliseconds: number) {
+  if (connection) renderer.draw(milliseconds / 1000, connection.me);
+  requestAnimationFrame(drawFrame);
+}
+requestAnimationFrame(drawFrame);
 
 codeInput.value = invitedTo(location.search) ?? "";

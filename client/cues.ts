@@ -1,4 +1,5 @@
 import type { EventKind, GameState } from "../shared/state.ts";
+import type { Note } from "./tone.ts";
 
 export type CueKind = Exclude<EventKind, "miss"> | "start" | "tick" | "won" | "lost" | "finished";
 
@@ -6,16 +7,6 @@ export type CueKind = Exclude<EventKind, "miss"> | "start" | "tick" | "won" | "l
 export interface Cue {
   kind: CueKind;
   pitch: number;
-}
-
-/** One tone of a sound. Times are in seconds, and `to` lets it glide to another frequency. */
-export interface Note {
-  frequency: number;
-  to?: number;
-  at: number;
-  lasts: number;
-  volume: number;
-  wave: OscillatorType;
 }
 
 const bell = (frequency: number, at: number, lasts = 0.35, volume = 0.5): Note => ({

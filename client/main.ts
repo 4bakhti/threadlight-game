@@ -36,7 +36,7 @@ let connection: Connection | null = null;
 
 const renderer = new Renderer(element<HTMLCanvasElement>("sky"));
 const controls = new Controls(element("game"));
-const sound = new Sound(isMuted(localStorage));
+const sound = new Sound(isMuted(localStorage), isMuted(localStorage, "music"));
 const send = (type: string, message?: unknown) => connection?.room.send(type, message);
 const lobby = new Lobby(send);
 const levelEnd = new LevelEnd(send, async (state) => {
@@ -65,6 +65,7 @@ function receive(state: GameState) {
   // A new round starts with every light at rest, so a key that is already down is sent again.
   if (isNewPhase) sent = { x: 0, y: 0 };
   sound.play(cuesFor(state, latest));
+  sound.setMusic(state.phase !== "lobby");
   latest = state;
   renderer.receive(state, performance.now() / 1000);
   if (!connection) return;
@@ -103,6 +104,7 @@ function receivePicture(picture: Picture) {
 function leaveToHome(message: string) {
   connection = null;
   latest = null;
+  sound.setMusic(false);
   for (const id of ["lobby", "game", "end"]) element(id).hidden = true;
   element("home").hidden = false;
   errorText.textContent = message;
@@ -165,21 +167,37 @@ element("copy").addEventListener("click", async (event) => {
   }, 2000);
 });
 
-const soundButton = element("sound");
-soundButton.ariaPressed = String(!sound.muted);
+const soundButton = element<HTMLButtonElement>("sound");
+const musicButton = element<HTMLButtonElement>("music");
+
+function showAudio() {
+  soundButton.ariaPressed = String(!sound.muted);
+  musicButton.ariaPressed = String(!sound.musicMuted);
+  musicButton.disabled = sound.muted;
+}
+showAudio();
 
 function toggleSound() {
   sound.mute(!sound.muted);
   setMuted(localStorage, sound.muted);
-  soundButton.ariaPressed = String(!sound.muted);
+  showAudio();
+}
+
+function toggleMusic() {
+  if (sound.muted) return;
+  sound.muteMusic(!sound.musicMuted);
+  setMuted(localStorage, sound.musicMuted, "music");
+  showAudio();
 }
 soundButton.addEventListener("click", toggleSound);
-// Without this the light would fly to the button.
-soundButton.addEventListener("pointerdown", (event) => event.stopPropagation());
+musicButton.addEventListener("click", toggleMusic);
+// Without this the light would fly to the buttons.
+element("audio").addEventListener("pointerdown", (event) => event.stopPropagation());
 addEventListener("keydown", (event) => {
-  if (event.code !== "KeyM" || event.repeat || event.target instanceof HTMLInputElement) return;
+  if (event.repeat || event.target instanceof HTMLInputElement) return;
   if (event.ctrlKey || event.metaKey || event.altKey) return;
-  toggleSound();
+  if (event.code === "KeyM") toggleSound();
+  if (event.code === "KeyN") toggleMusic();
 });
 
 /** Tells the server where this player wants to go, when that changed. */

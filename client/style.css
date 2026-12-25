@@ -192,10 +192,15 @@ button:disabled,
   pointer-events: none;
 }
 
-#sound {
+#audio {
   position: absolute;
   top: 88px;
   left: 12px;
+  display: flex;
+  gap: 8px;
+}
+
+.audio-button {
   display: grid;
   place-items: center;
   width: 48px;
@@ -203,15 +208,19 @@ button:disabled,
   opacity: 0.8;
 }
 
-#sound svg {
+.audio-button:disabled {
+  opacity: 0.4;
+}
+
+.audio-button svg {
   fill: none;
   stroke: currentColor;
   stroke-width: 2;
   stroke-linecap: round;
 }
 
-#sound[aria-pressed="true"] .off,
-#sound[aria-pressed="false"] .on {
+.audio-button[aria-pressed="true"] .off,
+.audio-button[aria-pressed="false"] .on {
   display: none;
 }
 
@@ -516,7 +525,7 @@ figure canvas {
     flex-basis: 100%;
   }
 
-  #sound {
+  #audio {
     top: 124px;
   }
 
@@ -554,9 +563,10 @@ figure canvas {
     margin-top: var(--bar);
   }
 
-  #sound {
+  #audio {
     top: calc(var(--bar) + 8px);
     left: 8px;
+    flex-direction: column;
   }
 
   #preview {

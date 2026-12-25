@@ -61,20 +61,21 @@ export function takeSeat(storage: Storage, code: string | null): string | null {
   }
 }
 
-const MUTED = "threadlight.muted";
+/** What a player can switch off, and where the browser remembers it. */
+const MUTED = { all: "threadlight.muted", music: "threadlight.music-off" };
 
-export function isMuted(storage: Storage): boolean {
+export function isMuted(storage: Storage, what: keyof typeof MUTED = "all"): boolean {
   try {
-    return storage.getItem(MUTED) === "yes";
+    return storage.getItem(MUTED[what]) === "yes";
   } catch {
     return false;
   }
 }
 
-export function setMuted(storage: Storage, muted: boolean): void {
+export function setMuted(storage: Storage, muted: boolean, what: keyof typeof MUTED = "all"): void {
   try {
-    if (muted) storage.setItem(MUTED, "yes");
-    else storage.removeItem(MUTED);
+    if (muted) storage.setItem(MUTED[what], "yes");
+    else storage.removeItem(MUTED[what]);
   } catch {
     // Without storage the choice only lasts until the page is closed.
   }

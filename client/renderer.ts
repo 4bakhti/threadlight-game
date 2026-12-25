@@ -69,6 +69,16 @@ export class Renderer {
     this.effects.draw(context, now);
   }
 
+  /** Turns a place on the page into a place in the arena. */
+  toArena(page: Vec): Vec {
+    const { left, top, width, height } = this.canvas.getBoundingClientRect();
+    const scale = Math.min(width / ARENA.width, height / ARENA.height) || 1;
+    return {
+      x: (page.x - left - width / 2) / scale + ARENA.width / 2,
+      y: (page.y - top - height / 2) / scale + ARENA.height / 2,
+    };
+  }
+
   /** Scales the arena to the window and centres it. */
   private fit(): void {
     const { canvas, context } = this;

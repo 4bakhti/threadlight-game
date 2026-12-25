@@ -15,6 +15,7 @@ Threadlight is a cooperative browser game for 2 to 4 players. Each player is a l
 | `scripts/`                   | The checks that `npm run check` and CI run besides the linter, the type checker and the tests                                |
 | `client/public/pictures/`    | Built-in pictures. Only add pictures that we made or that have a free licence, and credit the author                         |
 | `render.yaml`                | How Render hosts the game. It builds `dist/` and runs `npm start`, and checks `/health`                                      |
+| `evals/`                     | Tasks for an agent, each with a `task.md` and a `check.mjs` that decides whether the result is right                         |
 | `.github/workflows/`         | `ci.yml` runs the checks, `security.yml` the audits and scans, `conventions.yml` checks names and links                      |
 | `.github/rulesets/main.json` | A copy of the rules that protect `main`. GitHub enforces its own copy, so change both together, and only when the human asks |
 
@@ -24,14 +25,15 @@ Tests sit next to the file they test: `shared/config.ts` has `shared/config.test
 
 Use the Node version in `.nvmrc`. Run `npm install` once.
 
-| Command          | What it does                                                           |
-| ---------------- | ---------------------------------------------------------------------- |
-| `npm run dev`    | Starts the server on port 2567 and the client on http://localhost:5173 |
-| `npm test`       | Runs all tests once                                                    |
-| `npm run check`  | Lint, format, type check and tests. This is what CI runs               |
-| `npm run format` | Fixes formatting and safe lint problems                                |
-| `npm run build`  | Type checks and builds the client into `dist/`                         |
-| `npm start`      | Starts the server, which also serves `dist/` if it was built           |
+| Command          | What it does                                                                                                       |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `npm run dev`    | Starts the server on port 2567 and the client on http://localhost:5173                                             |
+| `npm test`       | Runs all tests once                                                                                                |
+| `npm run check`  | Lint, format, type check and tests. This is what CI runs                                                           |
+| `npm run format` | Fixes formatting and safe lint problems                                                                            |
+| `npm run eval`   | Gives the tasks in `evals/` to an agent and checks its work. It costs tokens, so run it after changing the harness |
+| `npm run build`  | Type checks and builds the client into `dist/`                                                                     |
+| `npm start`      | Starts the server, which also serves `dist/` if it was built                                                       |
 
 ## Workflow
 

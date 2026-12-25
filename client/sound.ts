@@ -1,58 +1,67 @@
-import { type Cue, NOTES, type Note } from "./cues.ts";
+import { type Cue, NOTES } from "./cues.ts";
+import { Music } from "./music.ts";
+import { playNote } from "./tone.ts";
 
 const VOLUME = 0.5;
 
-/** Plays the sounds. The browser makes every tone itself, so there are no sound files. */
+/** Plays the effects and the music. The browser makes every tone itself, so there are no files. */
 export class Sound {
   private context: AudioContext | null = null;
-  private output: GainNode | null = null;
+  private output: AudioNode | null = null;
+  private music: Music | null = null;
+  private wantsMusic = false;
 
-  constructor(public muted: boolean) {
+  constructor(
+    public muted: boolean,
+    public musicMuted: boolean,
+  ) {
     // Browsers only allow sound after the player has touched or pressed something.
-    for (const type of ["pointerup", "keydown"]) addEventListener(type, () => this.wake());
+    for (const type of ["pointerup", "keydown"]) addEventListener(type, () => this.update());
+    document.addEventListener("visibilitychange", () => this.update());
   }
 
-  private wake(): void {
-    if (this.muted || typeof AudioContext === "undefined") return;
-    if (!this.context) {
-      this.context = new AudioContext();
-      this.output = this.context.createGain();
-      this.output.gain.value = VOLUME;
-      this.output.connect(this.context.destination);
-    }
-    // A phone also stops the sound after a call or after another app was in front.
-    if (this.context.state !== "running") this.context.resume().catch(() => {});
+  /** Brings the browser's audio in line with what the player wants. */
+  private update(): void {
+    const isOn = !this.muted && !document.hidden;
+    // A phone also stops the audio after a call or after another app was in front.
+    if (!isOn) this.context?.suspend().catch(() => {});
+    else if (!this.context) this.open();
+    else if (this.context.state !== "running") this.context.resume().catch(() => {});
+    this.music?.switch(this.wantsMusic && !this.musicMuted);
+  }
+
+  private open(): void {
+    // A page that nobody has touched may not make a sound, and the browser would complain.
+    if (typeof AudioContext === "undefined" || !navigator.userActivation?.hasBeenActive) return;
+    this.context = new AudioContext();
+    const output = this.context.createGain();
+    output.gain.value = VOLUME;
+    output.connect(this.context.destination);
+    this.output = output;
+    this.music = new Music(output);
   }
 
   play(cues: Cue[]): void {
     // Tones for a sleeping context would all sound at once when it wakes up.
-    if (this.muted || this.context?.state !== "running") return;
-    for (const { kind, pitch } of cues) for (const note of NOTES[kind]) this.tone(note, pitch);
+    if (this.muted || !this.output || this.context?.state !== "running") return;
+    for (const { kind, pitch } of cues)
+      for (const note of NOTES[kind]) playNote(this.output, note, this.context.currentTime, pitch);
   }
 
-  private tone(note: Note, pitch: number): void {
-    const { context, output } = this;
-    if (!context || !output) return;
-    const start = context.currentTime + note.at;
-    const end = start + note.lasts;
-    const oscillator = context.createOscillator();
-    oscillator.type = note.wave;
-    oscillator.frequency.setValueAtTime(note.frequency * pitch, start);
-    if (note.to) oscillator.frequency.exponentialRampToValueAtTime(note.to * pitch, end);
-    const envelope = context.createGain();
-    // A short rise and a slow fall. A hard start or end would click.
-    envelope.gain.setValueAtTime(0, start);
-    envelope.gain.linearRampToValueAtTime(note.volume, start + 0.01);
-    envelope.gain.exponentialRampToValueAtTime(0.001, end);
-    oscillator.connect(envelope).connect(output);
-    oscillator.start(start);
-    oscillator.stop(end);
+  /** Whether this part of the game has music. */
+  setMusic(wantsMusic: boolean): void {
+    if (wantsMusic === this.wantsMusic) return;
+    this.wantsMusic = wantsMusic;
+    this.update();
   }
 
   mute(muted: boolean): void {
     this.muted = muted;
-    // Also ends a sound that is still playing.
-    if (muted) this.context?.suspend().catch(() => {});
-    else this.wake();
+    this.update();
+  }
+
+  muteMusic(muted: boolean): void {
+    this.musicMuted = muted;
+    this.update();
   }
 }

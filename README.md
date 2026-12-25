@@ -33,7 +33,8 @@ The uploaded photo never leaves the host's browser. Only its coloured dots are s
 | ----------------------- | ---------------------------------------- |
 | **WASD** or **arrows**  | Fly                                      |
 | **Mouse** or **finger** | Hold it down where your light should fly |
-| **M** or the speaker    | Sound on or off                          |
+| **M** or the speaker    | All sound on or off                      |
+| **N** or the note       | Only the music on or off                 |
 
 ## Bots
 

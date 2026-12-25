@@ -72,3 +72,10 @@ test("the browser remembers that the sound is off", () => {
   setMuted(browser, false);
   expect(isMuted(browser)).toBe(false);
 });
+
+test("the music can be off while the other sounds are on", () => {
+  const browser = storage();
+  setMuted(browser, true, "music");
+  expect(isMuted(browser, "music")).toBe(true);
+  expect(isMuted(browser)).toBe(false);
+});

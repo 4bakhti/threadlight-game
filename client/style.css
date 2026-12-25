@@ -151,6 +151,16 @@ button:disabled {
 }
 
 /* At the bottom, so the finished constellation stays in view. */
+#preview {
+  position: absolute;
+  top: 88px;
+  right: 12px;
+  width: min(200px, 24vw);
+  height: auto;
+  border-radius: 10px;
+  pointer-events: none;
+}
+
 #end {
   align-self: end;
   z-index: 1;

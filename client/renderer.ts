@@ -1,10 +1,12 @@
 import { ARENA, LIGHT, SHADOW, STAR } from "../shared/config.ts";
 import type { GameState, Player, Shadow, Star, Vec } from "../shared/state.ts";
-import { constellation } from "./constellation.ts";
 import { Effects } from "./effects.ts";
+import { type Box, PictureView } from "./picture-view.ts";
 import { Smoother } from "./smoothing.ts";
 
 export const LIGHT_COLOURS = ["#ff9a62", "#b79bff", "#7fe3ff", "#9cf5b5"];
+/** The part of the sky where the piece of the current level appears. */
+const SKY: Box = { x: 160, y: 100, width: 960, height: 510 };
 const FULL_TURN = Math.PI * 2;
 
 type Rgb = [number, number, number];
@@ -18,8 +20,8 @@ export class Renderer {
   private readonly context: CanvasRenderingContext2D;
   private readonly smoother = new Smoother();
   private readonly effects = new Effects();
-  private slots: Vec[] = [];
-  private collected = 0;
+  readonly picture = new PictureView();
+  private level = -1;
 
   constructor(private readonly canvas: HTMLCanvasElement) {
     const context = canvas.getContext("2d");
@@ -30,21 +32,20 @@ export class Renderer {
   /** Takes in a snapshot. `now` is in seconds. */
   receive(state: GameState, now: number): void {
     this.smoother.push(state, now);
+    this.picture.update(state, now);
     if (state.phase === "lobby") return;
-    if (this.slots.length !== state.goal) this.slots = constellation(state.goal);
-    if (state.collected < this.collected) {
-      this.collected = 0;
+    if (state.level !== this.level) {
+      this.level = state.level;
       this.effects.clear();
     }
     for (const event of state.events) {
       this.effects.add(event, now);
-      const stars = event.kind === "catch" ? 1 : event.kind === "trap" ? STAR.big.worth : 0;
-      for (let count = 0; count < stars; count++) {
-        const slot = this.slots[this.collected++];
-        if (slot) this.effects.fly(event, slot, now + count * 0.08);
+      for (const patch of event.patches ?? []) {
+        const place = this.picture.placeOf(state.level, patch, SKY);
+        const color = `rgb(${this.picture.colorOf(state.level, patch).join(" ")})`;
+        if (place) this.effects.fly(event, place, color, now);
       }
     }
-    this.collected = state.collected;
   }
 
   draw(now: number, me: string): void {
@@ -57,13 +58,13 @@ export class Renderer {
     context.textBaseline = "middle";
 
     this.sky(now, dawn);
-    this.constellation(now);
+    this.picture.drawPiece(context, state.level, SKY, now);
     for (const thread of state.threads) {
       const a = state.players.find((player) => player.id === thread.a);
       const b = state.players.find((player) => player.id === thread.b);
       if (thread.connected && a && b) this.thread(a, b, thread.strain, now);
     }
-    for (const star of state.stars) this.star(star, now);
+    for (const star of state.stars) this.star(star, state.level, now);
     for (const shadow of state.shadows) this.shadow(shadow, now);
     for (const player of state.players) this.light(player, player.id === me);
     this.effects.draw(context, now);
@@ -136,27 +137,6 @@ export class Renderer {
     context.fill();
   }
 
-  private constellation(now: number): void {
-    const { context, slots } = this;
-    const shining = this.collected - this.effects.flying;
-    context.lineWidth = 1.5;
-    for (const [index, slot] of slots.entries()) {
-      const next = slots[(index + 1) % slots.length] ?? slot;
-      const lit = index < shining;
-      const joined = lit && (index + 1 < shining || shining >= slots.length);
-      context.strokeStyle = joined ? "rgb(255 233 168 / 75%)" : "rgb(255 255 255 / 12%)";
-      context.beginPath();
-      context.moveTo(slot.x, slot.y);
-      context.lineTo(next.x, next.y);
-      context.stroke();
-      if (lit) this.glow(slot, 20, "255 224 138", 0.6);
-      context.fillStyle = lit ? "#ffe9a8" : "rgb(255 255 255 / 30%)";
-      context.beginPath();
-      context.arc(slot.x, slot.y, lit ? 5 + Math.sin(now * 2 + index) * 0.6 : 3, 0, FULL_TURN);
-      context.fill();
-    }
-  }
-
   private glow(at: Vec, radius: number, colour: string, strength: number): void {
     const { context } = this;
     const gradient = context.createRadialGradient(at.x, at.y, 0, at.x, at.y, radius);
@@ -197,8 +177,10 @@ export class Renderer {
     }
   }
 
-  private star(star: Star, now: number): void {
+  private star(star: Star, level: number, now: number): void {
     const { context } = this;
+    const color = this.picture.colorOf(level, star.patch);
+    const rgb = color.map(Math.round).join(" ");
     const { radius } = STAR[star.kind];
     const speed = Math.hypot(star.vx, star.vy) || 1;
     const tail = {
@@ -206,8 +188,8 @@ export class Renderer {
       y: star.y - (star.vy / speed) * radius * 5,
     };
     const gradient = context.createLinearGradient(star.x, star.y, tail.x, tail.y);
-    gradient.addColorStop(0, "rgb(255 224 138 / 55%)");
-    gradient.addColorStop(1, "rgb(255 224 138 / 0)");
+    gradient.addColorStop(0, `rgb(${rgb} / 60%)`);
+    gradient.addColorStop(1, `rgb(${rgb} / 0)`);
     context.strokeStyle = gradient;
     context.lineCap = "round";
     context.lineWidth = radius;
@@ -216,8 +198,9 @@ export class Renderer {
     context.lineTo(tail.x, tail.y);
     context.stroke();
 
-    this.glow(star, radius * 2.4, "255 224 138", 0.6);
-    context.fillStyle = "#fff3c4";
+    this.glow(star, radius * 2.4, rgb, 0.75);
+    // Half white, so that a star stands out from the picture behind it.
+    context.fillStyle = `rgb(${color.map((value) => Math.round((value + 255) / 2)).join(" ")})`;
     context.beginPath();
     for (let point = 0; point < 10; point++) {
       const angle = (point / 10) * FULL_TURN + now * 1.5 + star.id;
@@ -225,6 +208,10 @@ export class Renderer {
       context.lineTo(star.x + Math.cos(angle) * reach, star.y + Math.sin(angle) * reach);
     }
     context.fill();
+    context.strokeStyle = "rgb(20 18 50 / 55%)";
+    context.lineWidth = 2;
+    context.closePath();
+    context.stroke();
   }
 
   private shadow(shadow: Shadow, now: number): void {

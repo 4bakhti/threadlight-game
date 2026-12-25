@@ -1,4 +1,5 @@
 import type { EventKind, GameEvent, Vec } from "../shared/state.ts";
+import { FLIGHT_SECONDS } from "./picture-view.ts";
 
 const COLOURS: Record<EventKind, string> = {
   catch: "255 224 138",
@@ -20,25 +21,19 @@ const WORDS: Partial<Record<EventKind, string>> = {
 
 const BURST_SECONDS = 0.6;
 const WORD_SECONDS = 1;
-const FLIGHT_SECONDS = 0.8;
 
 /** Short effects that follow from events. They only decorate, and never change the game. */
 export class Effects {
   private bursts: { event: GameEvent; start: number }[] = [];
-  private flights: { from: Vec; to: Vec; start: number }[] = [];
+  private flights: { from: Vec; to: Vec; color: string; start: number }[] = [];
 
   add(event: GameEvent, now: number): void {
     this.bursts.push({ event, start: now });
   }
 
-  /** Lets a caught star fly to its place in the constellation. */
-  fly(from: Vec, to: Vec, now: number): void {
-    this.flights.push({ from, to, start: now });
-  }
-
-  /** How many caught stars are still on their way. */
-  get flying(): number {
-    return this.flights.length;
+  /** Lets a caught star fly to its place in the picture. */
+  fly(from: Vec, to: Vec, color: string, now: number): void {
+    this.flights.push({ from, to, color, start: now });
   }
 
   clear(): void {
@@ -77,15 +72,15 @@ export class Effects {
       context.fillText(word, event.x, event.y - 34 - age * 24);
     }
 
-    for (const { from, to, start } of this.flights) {
+    for (const { from, to, color, start } of this.flights) {
       const age = Math.max(0, now - start) / FLIGHT_SECONDS;
       const share = age * age * (3 - 2 * age);
-      context.fillStyle = "#fff3c4";
+      context.fillStyle = color;
       context.beginPath();
       context.arc(
         from.x + (to.x - from.x) * share,
         from.y + (to.y - from.y) * share,
-        6,
+        9,
         0,
         Math.PI * 2,
       );

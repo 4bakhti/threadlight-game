@@ -1,0 +1,9 @@
+import { moveLights } from "./movement.ts";
+import type { GameState } from "./state.ts";
+
+/** Advances the round by `dt` seconds. This is the only function that changes a running round. */
+export function step(state: GameState, dt: number): void {
+  state.events = [];
+  if (state.phase !== "playing") return;
+  moveLights(state, dt);
+}

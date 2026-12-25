@@ -15,7 +15,7 @@ Threadlight is a cooperative browser game for 2 to 4 players. Each player is a l
 | `scripts/`                   | The checks that `npm run check` and CI run besides the linter, the type checker and the tests                                |
 | `client/public/pictures/`    | Built-in pictures. Only add pictures that we made or that have a free licence, and credit the author                         |
 | `render.yaml`                | How Render hosts the game. It builds `dist/` and runs `npm start`, and checks `/health`                                      |
-| `.github/workflows/`         | `ci.yml` runs the checks, `security.yml` runs the audits and scans                                                           |
+| `.github/workflows/`         | `ci.yml` runs the checks, `security.yml` the audits and scans, `conventions.yml` checks names and links                      |
 | `.github/rulesets/main.json` | A copy of the rules that protect `main`. GitHub enforces its own copy, so change both together, and only when the human asks |
 
 Tests sit next to the file they test: `shared/config.ts` has `shared/config.test.ts`.

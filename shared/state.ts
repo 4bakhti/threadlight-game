@@ -1,4 +1,5 @@
-import { ARENA, GOAL, MAX_PLAYERS, ROUND_SECONDS, SHADOW, STAR } from "./config.ts";
+import { ARENA, GOAL, MAX_PLAYERS, STAR } from "./config.ts";
+import { type Difficulty, tuningOf } from "./difficulty.ts";
 
 export type Phase = "lobby" | "playing" | "won" | "lost";
 
@@ -61,7 +62,13 @@ export interface GameState {
   lostBecause: "dawn" | "dark" | null;
   /** The player who may start a round. */
   host: string | null;
+  difficulty: Difficulty;
+  /** The level that is played, counted from 0, and how many there are. */
+  level: number;
+  levels: number;
   timeLeft: number;
+  /** Length of the level, so that a client can show the share that has passed. */
+  seconds: number;
   collected: number;
   goal: number;
   missed: number;
@@ -83,7 +90,11 @@ export function createState(): GameState {
     phase: "lobby",
     lostBecause: null,
     host: null,
-    timeLeft: ROUND_SECONDS,
+    difficulty: "medium",
+    level: 0,
+    levels: 1,
+    timeLeft: 0,
+    seconds: 0,
     collected: 0,
     goal: 0,
     missed: 0,
@@ -139,20 +150,23 @@ export function removePlayer(state: GameState, id: string): void {
 
 /** Clears the last round but keeps the crew, their seats and the host. */
 export function returnToLobby(state: GameState): void {
-  const { players: crew, host } = state;
-  Object.assign(state, createState(), { host });
+  const { players: crew, host, difficulty } = state;
+  Object.assign(state, createState(), { host, difficulty });
   for (const { id, name, seat } of crew) state.players.push(newPlayer(id, name, seat));
 }
 
 /** Starts a new round with the same crew. */
 export function startRound(state: GameState, seed: number): void {
   returnToLobby(state);
+  const { seconds, firstShadow } = tuningOf(state);
   Object.assign(state, {
     phase: "playing",
+    timeLeft: seconds,
+    seconds,
     goal: GOAL[state.players.length] ?? GOAL[MAX_PLAYERS],
     random: seed >>> 0,
     bigStarIn: STAR.big.every,
-    shadowIn: SHADOW.firstAfter,
+    shadowIn: firstShadow,
   });
   state.threads = state.players.flatMap((one, index) =>
     state.players

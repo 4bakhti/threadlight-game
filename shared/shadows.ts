@@ -1,4 +1,5 @@
 import { ARENA, GLOW, LIGHT, SHADOW } from "./config.ts";
+import { tuningOf } from "./difficulty.ts";
 import { distanceToSegment } from "./geometry.ts";
 import { between, random } from "./random.ts";
 import type { GameState, Player, Shadow, Vec } from "./state.ts";
@@ -57,7 +58,7 @@ export function updateShadows(state: GameState, dt: number): void {
   state.shadowIn -= dt;
   if (state.shadowIn <= 0) {
     sendShadow(state);
-    state.shadowIn = SHADOW.every;
+    state.shadowIn = tuningOf(state).shadowEvery;
   }
 
   for (const shadow of state.shadows) {

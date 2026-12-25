@@ -14,6 +14,8 @@ export interface Vec {
 export interface Player extends Vec {
   id: string;
   name: string;
+  /** Steered by the server with the same inputs as a person. */
+  isBot: boolean;
   /** 0 to 3. Decides the colour and the starting place. */
   seat: number;
   vx: number;
@@ -130,10 +132,16 @@ function startingPlace(seat: number): Vec {
   return { x: ARENA.width / 2 + (seat - (MAX_PLAYERS - 1) / 2) * 160, y: 480 };
 }
 
-function newPlayer(id: string, name: string, seat: number): Player {
+function newPlayer({
+  id,
+  name,
+  seat,
+  isBot,
+}: Pick<Player, "id" | "name" | "seat" | "isBot">): Player {
   return {
     id,
     name,
+    isBot,
     seat,
     ...startingPlace(seat),
     vx: 0,
@@ -146,21 +154,29 @@ function newPlayer(id: string, name: string, seat: number): Player {
 }
 
 /** Adds a player in the first free seat. Returns null when the crew is full. */
-export function addPlayer(state: GameState, id: string, name: string): Player | null {
+export function addPlayer(
+  state: GameState,
+  id: string,
+  name: string,
+  isBot = false,
+): Player | null {
   const taken = new Set(state.players.map((player) => player.seat));
   const seat = [...Array(MAX_PLAYERS).keys()].find((candidate) => !taken.has(candidate));
   if (seat === undefined) return null;
-  const player = newPlayer(id, name, seat);
+  const player = newPlayer({ id, name, seat, isBot });
   state.players.push(player);
   state.players.sort((one, other) => one.seat - other.seat);
-  state.host ??= id;
+  // A bot cannot press Start, so only a person can be the host.
+  if (!isBot) state.host ??= id;
   return player;
 }
 
 export function removePlayer(state: GameState, id: string): void {
   state.players = state.players.filter((player) => player.id !== id);
   state.threads = state.threads.filter((thread) => thread.a !== id && thread.b !== id);
-  if (state.host === id) state.host = state.players[0]?.id ?? null;
+  if (state.host === id) {
+    state.host = state.players.find((player) => !player.isBot)?.id ?? null;
+  }
 }
 
 /** Clears the last round but keeps the crew, the settings and what is painted so far. */
@@ -168,7 +184,7 @@ export function returnToLobby(state: GameState): void {
   const { players: crew, host, difficulty, level, levels, patches, painted, reached } = state;
   const kept = { host, difficulty, level, levels, patches, painted, reached };
   Object.assign(state, createState(), kept);
-  for (const { id, name, seat } of crew) state.players.push(newPlayer(id, name, seat));
+  state.players = crew.map(newPlayer);
 }
 
 /** Starts a level with the same crew. Without a level it goes on where the crew left off. */

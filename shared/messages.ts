@@ -16,6 +16,8 @@ export const MESSAGE = {
   start: "start",
   play: "play",
   finish: "finish",
+  addBot: "addBot",
+  removeBot: "removeBot",
   again: "again",
 } as const;
 /** What the server sends: the whole game state, after a change and in reply to `hello`. */

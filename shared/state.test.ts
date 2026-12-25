@@ -72,3 +72,15 @@ test("going back to the lobby keeps the crew in their seats and clears the round
     ["p2", 2],
   ]);
 });
+
+test("a bot never becomes the host, and stays a bot in the next round", () => {
+  const state = createState();
+  addPlayer(state, "bot", "Nova", true);
+  expect(state.host).toBeNull();
+  addPlayer(state, "ada", "Ada");
+  expect(state.host).toBe("ada");
+  startRound(state, 1);
+  expect(state.players.map((player) => player.isBot)).toEqual([true, false]);
+  removePlayer(state, "ada");
+  expect(state.host).toBeNull();
+});

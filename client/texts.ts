@@ -11,9 +11,24 @@ export function lobbyHint(state: GameState, me: string): string {
 
 /** A player in the lobby, with what they are. */
 export function playerLabel(player: Player, host: string | null, me: string): string {
-  const notes = [player.id === me && "you", player.id === host && "host", player.isBot && "bot"];
+  const notes = [
+    player.id === me && "you",
+    player.id === host && "host",
+    player.isBot && "bot",
+    player.away && "away",
+  ];
   const note = notes.filter(Boolean).join(", ");
   return note ? `${player.name} (${note})` : player.name;
+}
+
+/** Tells the crew about lost connections. It is empty when everyone is here. */
+export function awayNotice(state: GameState, me: string): string {
+  const away = state.players.filter((player) => player.away && player.id !== me);
+  if (away.length === 0) return "";
+  const names = new Intl.ListFormat("en").format(away.map((player) => player.name));
+  return state.phase === "playing"
+    ? `${names} lost the connection. A bot flies for them until they are back.`
+    : `${names} lost the connection. We keep their place for a moment.`;
 }
 
 /** What the start button does. `next` is the level the crew would play. */

@@ -38,3 +38,25 @@ export function forget(storage: Storage): void {
     // Without storage there is nothing to forget.
   }
 }
+
+const SEAT = "threadlight.seat";
+
+/** Remembers the seat in this tab while its page is hidden or reloads. `token` starts with the room code. */
+export function keepSeat(storage: Storage, token: string): void {
+  try {
+    storage.setItem(SEAT, token);
+  } catch {
+    // Without storage a reload ends on the first screen.
+  }
+}
+
+/** The seat that this tab had in the room of the address, only once. */
+export function takeSeat(storage: Storage, code: string | null): string | null {
+  try {
+    const token = storage.getItem(SEAT);
+    storage.removeItem(SEAT);
+    return code && token?.startsWith(`${code}:`) ? token : null;
+  } catch {
+    return null;
+  }
+}

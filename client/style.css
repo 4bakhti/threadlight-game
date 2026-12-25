@@ -235,6 +235,24 @@ figcaption strong {
   color: #ffffff;
 }
 
+/* Above every screen, but never in the way of a finger that steers a light. */
+.notice {
+  position: fixed;
+  inset: auto 12px 16px;
+  width: fit-content;
+  margin: 0 auto;
+  padding: 10px 20px;
+  border-radius: 18px;
+  background: var(--panel);
+  color: var(--gold);
+  text-align: center;
+  pointer-events: none;
+}
+
+.notice:empty {
+  padding: 0;
+}
+
 .hud strong {
   color: var(--gold);
   font-size: 1.25rem;

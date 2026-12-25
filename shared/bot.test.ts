@@ -130,3 +130,20 @@ test("a bot in exactly the same place as a person moves away", () => {
   const { x, y } = botInput(state, "bot0");
   expect(Math.hypot(x, y)).toBeGreaterThan(0.5);
 });
+
+test("a bot steers the light of a player who is away as it would steer its own", () => {
+  const withBot = crew(1);
+  const withAway = createState();
+  addPlayer(withAway, "p0", "Ada");
+  addPlayer(withAway, "p1", "Grace");
+  startRound(withAway, 1);
+  findPlayer(withAway, "p1").away = true;
+  const awayLeads = (state: GameState) => {
+    playTogether(state);
+    findPlayer(state, "p1").input = botInput(state, "p1");
+  };
+  playRound(withBot, personLeads);
+  playRound(withAway, awayLeads);
+  expect(withAway.collected).toBeGreaterThan(8);
+  expect(withAway.collected).toBe(withBot.collected);
+});

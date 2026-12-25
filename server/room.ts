@@ -1,7 +1,13 @@
 import { randomInt, randomUUID } from "node:crypto";
-import { type Client, matchMaker, Room } from "@colyseus/core";
+import { type Client, CloseCode, matchMaker, Room } from "@colyseus/core";
 import { botInput } from "../shared/bot.ts";
-import { MAX_PLAYERS, MIN_PLAYERS, TICK_RATE, TICK_SECONDS } from "../shared/config.ts";
+import {
+  MAX_PLAYERS,
+  MIN_PLAYERS,
+  RETURN_WITHIN,
+  TICK_RATE,
+  TICK_SECONDS,
+} from "../shared/config.ts";
 import {
   MESSAGE,
   PICTURE,
@@ -16,6 +22,7 @@ import { parseProgress } from "../shared/progress.ts";
 import {
   addPlayer,
   createState,
+  isBotSteered,
   removePlayer,
   returnToLobby,
   startRound,
@@ -30,12 +37,22 @@ async function freeRoomCode(): Promise<string> {
   }
 }
 
+/** How a connection closes when it was lost, or when the player reloads the page. */
+const LOST: number[] = [
+  CloseCode.GOING_AWAY,
+  CloseCode.NO_STATUS_RECEIVED,
+  CloseCode.ABNORMAL_CLOSURE,
+  CloseCode.MAY_TRY_RECONNECT,
+];
+
 const BOT_NAMES = ["Nova", "Luna", "Vega", "Orion"];
 
 /** One crew. The room owns the game state, and clients only receive copies of it. */
 export class CrewRoom extends Room {
   override maxClients = MAX_PLAYERS;
   readonly game = createState();
+  /** Seconds that a seat is kept after a lost connection. */
+  returnWithin = RETURN_WITHIN;
   private picture: Picture | null = null;
 
   override async onCreate() {
@@ -134,8 +151,8 @@ export class CrewRoom extends Room {
   private tick() {
     if (this.game.phase !== "playing") return;
     // Bots send the same kind of input as people, through the same checks.
-    for (const { id, isBot } of this.game.players)
-      if (isBot) this.steer(id, botInput(this.game, id));
+    for (const player of this.game.players)
+      if (isBotSteered(player)) this.steer(player.id, botInput(this.game, player.id));
     step(this.game, TICK_SECONDS);
     // Friends can join between two levels.
     if (this.game.phase !== "playing") this.unlock();
@@ -171,6 +188,25 @@ export class CrewRoom extends Room {
     if (players.length >= MAX_PLAYERS && lastBot) removePlayer(this.game, lastBot.id);
     addPlayer(this.game, client.sessionId, parseName(options?.name));
     this.sendSnapshot(client);
+  }
+
+  /** Keeps the seat after a lost connection. Without a return, `onLeave` runs when the time is over. */
+  override onDrop(client: Client, code?: number) {
+    // Whoever is thrown out, for example for a forged message, does not get a seat kept.
+    if (code === undefined || !LOST.includes(code)) return;
+    this.setAway(client, true);
+    // The room is told about both outcomes through `onReconnect` and `onLeave`.
+    this.allowReconnection(client, this.returnWithin).catch(() => {});
+  }
+
+  override onReconnect(client: Client) {
+    this.setAway(client, false);
+  }
+
+  private setAway(client: Client, away: boolean) {
+    const player = this.game.players.find((candidate) => candidate.id === client.sessionId);
+    if (player) Object.assign(player, { away, input: { x: 0, y: 0 } });
+    this.sendSnapshot();
   }
 
   override onLeave(client: Client) {

@@ -4,6 +4,10 @@ A cooperative browser game for 2 to 4 players. Each of you is a light, and a thr
 
 **Play:** https://threadlight-game.onrender.com
 
+[![Four lights rise to meet falling stars, catch them with their threads and paint the Hungarian Parliament](docs/trailer-preview.webp)](https://threadlight-game.onrender.com/trailer.mp4)
+
+**[Watch the trailer](https://threadlight-game.onrender.com/trailer.mp4)** with sound, 45 seconds. The file is [here](client/public/trailer.mp4).
+
 The free server falls asleep when nobody plays. The first visit can then take about a minute.
 
 ## How to play
@@ -67,4 +71,4 @@ Then open http://localhost:5173. For a second player, open the invite link in an
 
 TypeScript, [Vite](https://vite.dev) and [Colyseus](https://colyseus.io). The rules are plain functions in `shared/`, the server runs them 30 times per second, and the browser only draws the result and sends input. AI agents write most of the code: [CLAUDE.md](CLAUDE.md) has the rules they follow.
 
-The photo of the Parliament is by Chasingwhereabouts, CC BY-SA 4.0. See [the credits](client/public/pictures/CREDITS.txt).
+The photo of the Parliament is by Chasingwhereabouts, CC BY-SA 4.0. See [the credits](client/public/pictures/CREDITS.txt). The trailer shows that photo as dots, so the trailer has the same licence. Its music was composed for it.

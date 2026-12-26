@@ -14,6 +14,7 @@ Threadlight is a cooperative browser game for 2 to 4 players. Each player is a l
 | `client/`                    | The Vite browser client. It draws the state it receives and sends only input                                                                |
 | `scripts/`                   | The checks that `npm run check` and CI run besides the linter, the type checker and the tests, and the hooks for agents in `scripts/hooks/` |
 | `client/public/pictures/`    | Built-in pictures. Only add pictures that we made or that have a free licence, and credit the author                                        |
+| `docs/`                      | The moving preview of the trailer for the README                                                                                            |
 | `render.yaml`                | How Render hosts the game. It builds `dist/` and runs `npm start`, and checks `/health`                                                     |
 | `evals/`                     | Tasks for an agent, each with a `task.md` and a `check.mjs` that decides whether the result is right                                        |
 | `HARNESS.md`                 | What each part of the harness does, what it caught, and the results of the evals                                                            |
